@@ -36,8 +36,12 @@ aside{display:none}
 .main{flex:1;min-width:0}
 header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:rgba(241,244,242,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand .logo,#hAct{flex:none}
+.brand-copy{flex:1;min-width:0}
 .brand .nm{font-weight:800;font-size:14.5px;letter-spacing:.2px;line-height:1.2;color:var(--pd)}
-.brand .sb{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sb{font-size:12px;color:var(--mu)}
+.brand .nm,.brand .sb{overflow-wrap:anywhere}
+.layout.is-admin .brand .sb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:#fff;color:var(--pd);display:flex;align-items:center;justify-content:center}
 .pill{height:40px;border-radius:12px;border:0;background:var(--p);color:#fff;padding:0 14px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
 main{max-width:1120px;margin:0 auto;padding:4px 16px 110px}
@@ -179,6 +183,15 @@ tr:last-child td{border-bottom:0}
 @media(min-width:760px){.modal{align-items:center}.sheet{border-radius:24px}}
 .sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--bd);margin:-8px auto 12px}
 .sheet h2{margin:0 0 4px;font-size:19px;font-weight:800}
+.auth-spinner{width:1em;height:1em;flex:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:auth-spin .75s linear infinite}
+.auth-spinner[hidden],.logout-progress[hidden]{display:none}
+#bLogin:disabled{opacity:1;cursor:progress}
+@keyframes auth-spin{to{transform:rotate(360deg)}}
+.logout-progress{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;background:rgba(6,30,18,.32)}
+.logout-progress .card{display:flex;align-items:center;gap:12px;padding:14px 18px;color:var(--pd);font-weight:700;animation:auth-appear .16s ease-out}
+.logout-progress .auth-spinner{width:20px;height:20px;color:var(--p2)}
+@keyframes auth-appear{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.auth-spinner,.logout-progress .card{animation:none}}
 .cbs{display:flex;flex-wrap:wrap;gap:6px}
 .cbs label{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
 .cbs input{width:auto;margin:0;accent-color:var(--p)}
@@ -199,13 +212,13 @@ a.tel{color:var(--p);text-decoration:none;font-weight:600;display:inline-flex;al
 <div id="demo" class="demo" hidden>Đang xem <b>bản demo</b> với dữ liệu mẫu · Admin PIN <b>1234</b></div>
 <div class="layout">
   <aside>
-    <div class="brand"><span class="logo"></span><div><div class="nm" id="sNm"></div><div class="sb" id="sSb"></div></div></div>
+    <div class="brand"><span class="logo"></span><div class="brand-copy"><div class="nm" id="sNm"></div><div class="sb" id="sSb"></div></div></div>
     <div class="snav" id="snav"></div>
     <div class="foot" id="sFoot"></div>
   </aside>
   <div class="main">
     <header class="top">
-      <div class="brand"><span class="logo"></span><div style="min-width:0"><div class="nm" id="hNm">Đang tải…</div><div class="sb" id="hSb"></div></div></div>
+      <div class="brand"><span class="logo"></span><div class="brand-copy"><div class="nm" id="hNm">Đang tải…</div><div class="sb" id="hSb"></div></div></div>
       <div id="hAct" style="display:flex;gap:8px"></div>
     </header>
     <main id="app"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
@@ -213,6 +226,9 @@ a.tel{color:var(--p);text-decoration:none;font-weight:600;display:inline-flex;al
 </div>
 <nav class="bnav" id="bnav" hidden></nav>
 <div class="modal" id="modal" hidden><div class="sheet" id="mb"></div></div>
+<div class="logout-progress" id="logoutProgress" hidden>
+  <div class="card" role="status"><span class="auth-spinner" aria-hidden="true"></span>Đang đăng xuất…</div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -258,7 +274,7 @@ const AVC = { 'Oanh Vũ':'ov', 'Thiếu':'th', 'Thanh':'tn', 'Huynh Trưởng':'
 const NAV_PUB = [['home','home','Trang chủ'],['doan','users','Đoàn sinh']];
 const NAV_ADM = [['dash','dash','Tổng quan'],['dd','check','Điểm danh'],['tv','users','Thành viên'],['bc','chart','Báo cáo'],['lich','cal','Lịch & TB']];
 const S = { pub:null, adm:null, token:null, name:'', tab:'home', vf:{}, doanNg:'', doanQ:'',
-  ddNg:'Oanh Vũ', ddDate:null, ddKey:'', ddMap:{}, tvQ:'', tvNg:'', tvTT:ACT, bcSeg:'ky', pk:'thang', pv:'', kyQ:'', ktNg:'', ktN:3, askQ:'', stLogs:{} };
+  ddNg:'Oanh Vũ', ddGender:'', ddDate:null, ddKey:'', ddMap:{}, ddSaving:null, tvQ:'', tvNg:'', tvGender:'', tvTT:ACT, bcSeg:'ky', pk:'thang', pv:'', kyQ:'', ktNg:'', ktN:3, askQ:'', stLogs:{} };
 
 /* =================== TIỆN ÍCH =================== */
 const $ = s => document.querySelector(s);
@@ -297,8 +313,11 @@ function delta(now, prev, unit=''){
 
 /* =================== GỌI API =================== */
 async function call(action, ...args){
+  return request(action, args);
+}
+async function request(action, args, signal){
   if (!API_URL){ await new Promise(r => setTimeout(r, 160)); return JSON.parse(JSON.stringify(DEMO[action](...JSON.parse(JSON.stringify(args))))); }
-  const r = await fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+  const r = await fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }), signal });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Lỗi máy chủ');
   return j.data;
@@ -368,7 +387,12 @@ async function boot(){
   if (S.token){ try { await loadAdmin(); S.tab = 'dash'; } catch(e){ S.token = null; store('gdpt_tk', null); } }
   render();
 }
-async function loadAdmin(){ S.adm = await call('getAdminData', S.token); S.name = S.adm.name; idxLogs(); }
+async function loadAdmin(token = S.token, signal){
+  S.adm = await request('getAdminData', [token], signal);
+  S.name = S.adm.name;
+  S.ddKey = '';
+  idxLogs();
+}
 function idxLogs(){
   S.stLogs = {};
   S.adm.lichSu.forEach(l => { if (['Tạm nghỉ','Nghỉ hẳn','Quay lại'].includes(l.Loai)) (S.stLogs[l.ID] = S.stLogs[l.ID] || []).push({ Loai: l.Loai, t: pd(l.ThoiGian) }); });
@@ -376,6 +400,7 @@ function idxLogs(){
 }
 function render(){
   const ten = S.adm ? S.adm.settings.TEN_GD : S.pub.tenGD, dc = S.adm ? S.adm.settings.DIA_CHI : S.pub.diaChi;
+  $('.layout').classList.toggle('is-admin', Boolean(S.adm));
   document.title = ten;
   $('#hNm').textContent = $('#sNm').textContent = ten;
   $('#hSb').textContent = S.adm ? 'Quản trị · ' + S.name : (dc || 'Thông tin dành cho phụ huynh');
@@ -395,16 +420,59 @@ function render(){
 function openLogin(){
   modal(`<div style="text-align:center">${LOTUS(54)}</div><h2 style="text-align:center;margin-top:10px">Đăng nhập quản trị</h2><p class="mu" style="text-align:center;margin:0">Dành cho Ban Huynh trưởng</p>
     <label class="f">Mã PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
-    <div id="lerr" class="mu" style="color:var(--red);margin-top:8px"></div>
-    <div class="acts"><button class="btn ghost" data-a="close">Hủy</button><button class="btn" id="bLogin" data-a="doLogin">Đăng nhập</button></div>`);
-  setTimeout(() => $('#pin') && $('#pin').focus(), 80);
+    <div id="lerr" class="mu" role="alert" style="color:var(--red);margin-top:8px"></div>
+    <div class="acts"><button class="btn ghost" id="cancelLogin" data-a="close">Hủy</button><button class="btn" id="bLogin" data-a="doLogin"><span class="auth-spinner" id="loginSpinner" aria-hidden="true" hidden></span><span id="loginStatus" role="status">Đăng nhập</span></button></div>`);
+  setTimeout(() => { const pin = $('#pin'); if (pin && !pin.readOnly) pin.focus(); }, 80);
 }
 async function doLogin(){
-  const b = $('#bLogin'); b.disabled = true; b.textContent = 'Đang kiểm tra…';
-  try { const r = await call('login', $('#pin').value); S.token = r.token; store('gdpt_tk', r.token); await loadAdmin(); closeModal(); S.tab = 'dash'; render(); }
-  catch(e){ $('#lerr').textContent = e.message; b.disabled = false; b.textContent = 'Đăng nhập'; }
+  const b = $('#bLogin');
+  if (!b || b.disabled) return;
+  const pin = $('#pin'), cancel = $('#cancelLogin'), spinner = $('#loginSpinner'), status = $('#loginStatus'), error = $('#lerr');
+  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 15000);
+  b.disabled = cancel.disabled = pin.readOnly = true;
+  spinner.hidden = false;
+  status.textContent = 'Đang đăng nhập…';
+  error.textContent = '';
+  try {
+    const { token } = await request('login', [pin.value], controller.signal);
+    await loadAdmin(token, controller.signal);
+    S.token = token;
+    store('gdpt_tk', token);
+    closeModal();
+    S.tab = 'dash';
+    render();
+  } catch(e){
+    error.textContent = controller.signal.aborted ? 'Kết nối mất quá nhiều thời gian. Vui lòng thử lại.' : e.message;
+    b.disabled = cancel.disabled = pin.readOnly = false;
+    spinner.hidden = true;
+    status.textContent = 'Đăng nhập';
+    pin.focus();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
-async function logout(){ S.askQ = ''; S.token = null; S.adm = null; store('gdpt_tk', null); S.tab = 'home'; try { S.pub = await call('getPublicData'); } catch(e){} render(); }
+async function logout(){
+  const progress = $('#logoutProgress');
+  if (!progress.hidden) return;
+  const layout = $('.layout'), nav = $('#bnav');
+  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
+  closeModal();
+  progress.hidden = false;
+  layout.inert = nav.inert = true;
+  S.askQ = '';
+  S.token = S.adm = null;
+  store('gdpt_tk', null);
+  S.tab = 'home';
+  try {
+    S.pub = await request('getPublicData', [], controller.signal);
+  } catch(e){ /* Dùng dữ liệu công khai đã tải khi mở trang. */ }
+  finally {
+    clearTimeout(timeout);
+    progress.hidden = true;
+    layout.inert = nav.inert = false;
+    render();
+  }
+}
 
 /* =================== LỊCH SỬ SINH HOẠT (dùng chung) =================== */
 function histStats(ses){
@@ -644,36 +712,81 @@ function openList(kind){
 }
 
 /* =================== ADMIN: ĐIỂM DANH =================== */
+function ddMembers(){
+  return S.adm.members.filter(m => m.Nganh === S.ddNg && m.TrangThai === ACT && (!S.ddGender || m.GioiTinh === S.ddGender));
+}
+function ddStatuses(record){
+  return Object.fromEntries([
+    ...L(record?.CoMat).map(id => [id, 'co']),
+    ...L(record?.CoPhep).map(id => [id, 'phep'])
+  ]);
+}
+function ddPrevious(){
+  return S.adm.diemDanh.filter(r => r.Nganh === S.ddNg && r.Ngay < S.ddDate)
+    .sort((a,b) => String(b.Ngay).localeCompare(String(a.Ngay)))[0];
+}
 function vDD(){
   const A = S.adm; if (!S.ddDate) S.ddDate = iso(lastSun());
   const key = S.ddDate + '|' + S.ddNg, ex = A.diemDanh.find(r => r.Ngay === S.ddDate && r.Nganh === S.ddNg);
-  if (S.ddKey !== key){ S.ddMap = {}; if (ex){ L(ex.CoMat).forEach(i => S.ddMap[i] = 'co'); L(ex.CoPhep).forEach(i => S.ddMap[i] = 'phep'); } S.ddKey = key; }
-  const mem = A.members.filter(m => m.Nganh === S.ddNg && m.TrangThai === ACT).sort(byName);
+  if (S.ddKey !== key){ S.ddMap = ddStatuses(ex); S.ddKey = key; }
+  const mem = ddMembers().sort(byName), saving = S.ddSaving === A;
   const d = pd(S.ddDate), done = n => A.diemDanh.some(r => r.Ngay === S.ddDate && r.Nganh === n);
-  const prevS = A.diemDanh.filter(r => r.Nganh === S.ddNg && r.Ngay < S.ddDate).sort((a,b) => String(b.Ngay).localeCompare(String(a.Ngay)))[0];
   $('#app').innerHTML = `
   <div class="h1">Điểm danh</div><p class="lead">Chạm 1 lần: có mặt · 2 lần: có phép · 3 lần: bỏ chọn</p>
-  <div class="grid g2"><div>
-    <div class="seg">${NG.map(n => `<button data-a="ddNg" data-v="${n}" class="${S.ddNg === n ? 'on' : ''}">${done(n) ? '<span class="ok">✓</span>' : ''}${n}</button>`).join('')}</div>
+  <div id="ddEditor" ${saving ? 'inert' : ''}><div class="grid g2"><div>
+    <div class="seg" role="group" aria-label="Ngành">${NG.map(n => `<button data-a="ddNg" data-v="${n}" class="${S.ddNg === n ? 'on' : ''}" aria-pressed="${S.ddNg === n}">${done(n) ? '<span class="ok">✓</span>' : ''}${n}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Giới tính">${['', 'Nam', 'Nữ'].map(g => `<button data-a="ddGender" data-v="${g}" class="${S.ddGender === g ? 'on' : ''}" aria-pressed="${S.ddGender === g}">${g || 'Tất cả'}</button>`).join('')}</div>
     <input type="date" id="ddDate" value="${S.ddDate}">
     <div class="mu" style="margin:8px 2px 12px">${d ? THU[d.getDay()] + ', ' + fd(d) : ''} · ${ex ? `đã lưu bởi ${esc(ex.NguoiDiemDanh)}` : 'chưa điểm danh'}</div>
   </div>
   <div class="card" style="align-self:start"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:26px" id="ddN">0</b><span class="mu"> / ${mem.length} có mặt</span></div>
-    <div style="display:flex;gap:6px"><button class="btn sec sm" data-a="ddAll">Có mặt hết</button>${prevS ? `<button class="btn ghost sm" data-a="ddCopy">Như buổi trước</button>` : ''}</div></div></div>
+    ${mem.length ? `<div style="display:flex;gap:6px"><button class="btn sec sm" data-a="ddAll">Có mặt hết</button>${ddPrevious() ? `<button class="btn ghost sm" data-a="ddCopy">Như buổi trước</button>` : ''}</div>` : ''}</div></div>
   </div>
-  <div class="card" style="margin-top:12px">${mem.length ? mem.map(m => `<div class="person ${S.ddMap[m.ID] || ''}" data-a="ddTog" data-id="${esc(m.ID)}"><span class="st">${S.ddMap[m.ID] === 'phep' ? 'P' : '✓'}</span><span style="flex:1;min-width:0"><b style="font-weight:600">${esc(m.HoTen)}</b><div class="mu">${esc(m.Bac || '')}${m.PhapDanh ? (m.Bac ? ' · ' : '') + esc(m.PhapDanh) : ''}</div></span></div>`).join('') : '<div class="empty">Chưa có thành viên đang sinh hoạt.</div>'}</div>
-  ${mem.length ? `<div class="savebar"><button class="btn full" id="ddSave" data-a="ddSave" style="box-shadow:var(--sh);padding:15px">Lưu điểm danh</button></div>` : ''}`;
+  <div class="card" style="margin-top:12px">${mem.length ? mem.map(m => `<div class="person ${S.ddMap[m.ID] || ''}" data-a="ddTog" data-id="${esc(m.ID)}"><span class="st">${S.ddMap[m.ID] === 'phep' ? 'P' : '✓'}</span><span style="flex:1;min-width:0"><b style="font-weight:600">${esc(m.HoTen)}</b><div class="mu">${esc(m.Bac || '')}${m.PhapDanh ? (m.Bac ? ' · ' : '') + esc(m.PhapDanh) : ''}</div></span></div>`).join('') : '<div class="empty">Không có thành viên đang sinh hoạt trong nhóm này.</div>'}</div>
+  ${mem.length ? `<div class="savebar"><button class="btn full" id="ddSave" data-a="ddSave" style="box-shadow:var(--sh);padding:15px">Lưu điểm danh</button></div>` : ''}</div>`;
   ddCount();
 }
-function ddCount(){ const n = Object.values(S.ddMap).filter(v => v === 'co').length, p = Object.values(S.ddMap).filter(v => v === 'phep').length; if ($('#ddN')) $('#ddN').textContent = n; if ($('#ddSave')) $('#ddSave').textContent = `Lưu điểm danh · ${n} có mặt${p ? ' · ' + p + ' có phép' : ''}`; }
+function ddCount(){
+  const statuses = ddMembers().map(m => S.ddMap[m.ID]);
+  const n = statuses.filter(v => v === 'co').length, p = statuses.filter(v => v === 'phep').length;
+  $('#ddN').textContent = n;
+  const b = $('#ddSave');
+  if (b) b.textContent = S.ddSaving === S.adm ? 'Đang lưu…' : `Lưu điểm danh${S.ddGender ? ' ' + S.ddGender.toLowerCase() : ''} · ${n} có mặt${p ? ' · ' + p + ' có phép' : ''}`;
+}
 async function ddSave(){
-  const b = $('#ddSave'); b.disabled = true; b.textContent = 'Đang lưu…';
-  const ids = Object.keys(S.ddMap).filter(k => S.ddMap[k] === 'co'), ph = Object.keys(S.ddMap).filter(k => S.ddMap[k] === 'phep');
-  try { const rec = await acall('saveAttendance', S.ddDate, S.ddNg, ids, ph), A = S.adm, i = A.diemDanh.findIndex(r => r.Ngay === rec.Ngay && r.Nganh === rec.Nganh);
-    i >= 0 ? A.diemDanh[i] = rec : A.diemDanh.push(rec); toast('Đã lưu điểm danh ' + S.ddNg);
-    const nx = NG.find(n => n !== S.ddNg && A.members.some(m => m.Nganh === n && m.TrangThai === ACT) && !A.diemDanh.some(r => r.Ngay === S.ddDate && r.Nganh === n));
-    if (nx) S.ddNg = nx; vDD();
-  } catch(e){ toast(e.message); b.disabled = false; ddCount(); }
+  const A = S.adm;
+  if (!$('#ddSave') || S.ddSaving === A) return;
+  const { ddMap: draft, ddGender: gender, ddNg: nganh, ddDate: ngay } = S;
+  const scope = gender ? ddMembers().map(m => m.ID) : Object.keys(draft);
+  const ids = scope.filter(id => draft[id] === 'co'), ph = scope.filter(id => draft[id] === 'phep');
+  const i = A.diemDanh.findIndex(r => r.Ngay === ngay && r.Nganh === nganh);
+  S.ddSaving = A;
+  $('#ddEditor').inert = true;
+  ddCount();
+  try {
+    const rec = gender ? await acall('saveFilteredAttendance', ngay, nganh, ids, ph, scope) : await acall('saveAttendance', ngay, nganh, ids, ph);
+    if (S.adm !== A) return;
+    const saved = ddStatuses(rec);
+    if (gender){
+      const before = ddStatuses(A.diemDanh[i]), visible = new Set(scope);
+      // Giữ các thay đổi chưa lưu ở nhóm đang ẩn khi đồng bộ kết quả từ API.
+      Object.keys({ ...before, ...draft }).forEach(id => {
+        if (visible.has(id) || before[id] === draft[id]) return;
+        if (draft[id]) saved[id] = draft[id]; else delete saved[id];
+      });
+    }
+    i >= 0 ? A.diemDanh[i] = rec : A.diemDanh.push(rec);
+    S.ddMap = saved;
+    toast('Đã lưu điểm danh ' + nganh + (gender ? ' · ' + gender : ''));
+    if (!gender && S.tab === 'dd'){
+      const next = NG.find(n => n !== nganh && A.members.some(m => m.Nganh === n && m.TrangThai === ACT) && !A.diemDanh.some(r => r.Ngay === ngay && r.Nganh === n));
+      if (next) S.ddNg = next;
+    }
+  } catch(e){ toast(e.message); }
+  finally {
+    if (S.ddSaving === A) S.ddSaving = null;
+    if (S.adm === A && S.tab === 'dd') vDD();
+  }
 }
 
 /* =================== ADMIN: THÀNH VIÊN =================== */
@@ -682,13 +795,19 @@ function vTV(){
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="h1">Thành viên</div><p class="lead" id="tvC"></p></div><button class="btn" data-a="newTV">${I('plus',18)} Thêm</button></div>
   <div class="search">${I('search')}<input id="tvQ" placeholder="Tìm tên, pháp danh, SĐT…" value="${esc(S.tvQ)}"></div>
   <div class="seg">${['', ...NG].map(n => `<button data-a="tvNg" data-v="${n}" class="${S.tvNg === n ? 'on' : ''}">${n || 'Tất cả'}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Giới tính">${['', 'Nam', 'Nữ'].map(g => `<button data-a="tvGender" data-v="${g}" class="${S.tvGender === g ? 'on' : ''}" aria-pressed="${S.tvGender === g}">${g || 'Tất cả giới tính'}</button>`).join('')}</div>
   <div class="seg">${TT.concat(['']).map(v => `<button data-a="tvTT" data-v="${v}" class="${S.tvTT === v ? 'on' : ''}">${v || 'Mọi trạng thái'}</button>`).join('')}</div>
   <div class="card"><div class="lst" id="tvL"></div></div>`;
   tvList();
 }
 function tvList(){
   const q = S.tvQ.trim().toLowerCase();
-  const a = S.adm.members.filter(m => (!S.tvNg || m.Nganh === S.tvNg) && (!S.tvTT || m.TrangThai === S.tvTT) && (!q || [m.HoTen, m.PhapDanh, m.SDT, m.SDTPhuHuynh].join(' ').toLowerCase().includes(q))).sort(byName);
+  const a = S.adm.members.filter(m =>
+    (!S.tvNg || m.Nganh === S.tvNg) &&
+    (!S.tvGender || m.GioiTinh === S.tvGender) &&
+    (!S.tvTT || m.TrangThai === S.tvTT) &&
+    (!q || [m.HoTen, m.PhapDanh, m.SDT, m.SDTPhuHuynh].join(' ').toLowerCase().includes(q))
+  ).sort(byName);
   $('#tvC').textContent = a.length + ' người';
   $('#tvL').innerHTML = a.length ? a.map(m => {
     const t = [];
@@ -1180,6 +1299,7 @@ async function saveCai(){
 
 /* =================== SỰ KIỆN =================== */
 document.addEventListener('click', e => {
+  if ($('#bLogin')?.disabled || !$('#logoutProgress').hidden) return;
   if (e.target.id === 'modal') return closeModal();
   const tb = e.target.closest('[data-tab]'); if (tb){ closeModal(); S.tab = tb.dataset.tab; S.askQ = ''; return render(); }
   const el = e.target.closest('[data-a]'); if (!el) return;
@@ -1188,12 +1308,18 @@ document.addEventListener('click', e => {
     close: closeModal, login: openLogin, doLogin, logout,
     doanNg: () => { S.doanNg = v; vDoan(); }, pHist: () => openPHist(id), pVerify: () => pVerify(id),
     list: () => openList(v),
-    ddNg: () => { S.ddNg = v; vDD(); },
+    ddNg: () => { if (S.ddNg !== v) S.ddGender = ''; S.ddNg = v; vDD(); },
+    ddGender: () => { S.ddGender = v; vDD(); },
     ddTog: () => { const c = S.ddMap[id], n = !c ? 'co' : c === 'co' ? 'phep' : ''; if (n) S.ddMap[id] = n; else delete S.ddMap[id]; el.className = 'person ' + n; el.querySelector('.st').textContent = n === 'phep' ? 'P' : '✓'; ddCount(); },
-    ddAll: () => { S.adm.members.filter(m => m.Nganh === S.ddNg && m.TrangThai === ACT).forEach(m => { if (!S.ddMap[m.ID]) S.ddMap[m.ID] = 'co'; }); vDD(); },
-    ddCopy: () => { const p = S.adm.diemDanh.filter(r => r.Nganh === S.ddNg && r.Ngay < S.ddDate).sort((a,b) => String(b.Ngay).localeCompare(String(a.Ngay)))[0]; S.ddMap = {}; L(p.CoMat).forEach(i => S.ddMap[i] = 'co'); vDD(); },
+    ddAll: () => { ddMembers().forEach(m => { if (!S.ddMap[m.ID]) S.ddMap[m.ID] = 'co'; }); vDD(); },
+    ddCopy: () => {
+      const present = new Set(L(ddPrevious()?.CoMat));
+      if (!S.ddGender) S.ddMap = {};
+      ddMembers().forEach(({ ID }) => { if (present.has(ID)) S.ddMap[ID] = 'co'; else delete S.ddMap[ID]; });
+      vDD();
+    },
     ddSave,
-    tvNg: () => { S.tvNg = v; vTV(); }, tvTT: () => { S.tvTT = v; vTV(); },
+    tvNg: () => { S.tvNg = v; vTV(); }, tvGender: () => { S.tvGender = v; vTV(); }, tvTT: () => { S.tvTT = v; vTV(); },
     newTV: () => openForm(null), editTV: () => openTV(id), formTV: () => openForm(id), saveTV: () => saveTV(id),
     bcSeg: () => { S.bcSeg = v; vBC(); }, copyBC,
     kyK: () => { S.pk = v; S.pv = kyDefault(v); vBC(); }, kyPrev: () => kyStep(-1), kyNext: () => kyStep(1),
@@ -1219,6 +1345,7 @@ document.addEventListener('input', e => {
   if (t.classList.contains('cd')){ t.value = t.value.replace(/\D/g,'').slice(-1); const n = document.querySelector(`.cd[data-i="${+t.dataset.i + 1}"]`); if (t.value && n) n.focus(); if (t.value && !n) pVerify($('#bPH').dataset.id); }
 });
 document.addEventListener('keydown', e => {
+  if ($('#bLogin')?.disabled || !$('#logoutProgress').hidden) return;
   if (e.key === 'Enter' && e.target.id === 'pin') doLogin();
   if (e.key === 'Enter' && e.target.id === 'ask'){ e.preventDefault(); runAsk(e.target.value.trim()); e.target.blur(); }
   if (e.key === 'Backspace' && e.target.classList.contains('cd') && !e.target.value){ const p = document.querySelector(`.cd[data-i="${+e.target.dataset.i - 1}"]`); if (p) p.focus(); }
@@ -1226,7 +1353,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'ddDate' && t.value){ S.ddDate = t.value; vDD(); }
+  if (t.id === 'ddDate' && t.value && S.ddSaving !== S.adm){ S.ddDate = t.value; vDD(); }
   if (t.id === 'kyV' && t.value){ S.pv = t.value; vBC(); }
   if (t.id === 'ktTop'){ S.ktN = +t.value; vBC(); }
   if (t.id === 'f_photo' && t.files && t.files[0]){
@@ -1284,7 +1411,7 @@ const DEMO = API_URL ? null : (function(){
   const thongBao = [
     { ID:'TB1', Ngay: iso(ago(2)), NoiDung: 'Chủ nhật này sinh hoạt lúc 15h00. Các em mặc đồng phục đầy đủ.', HienThi: 'Hiện', NguoiDang: 'Gia Trưởng' },
     { ID:'TB2', Ngay: iso(ago(9)), NoiDung: 'Phụ huynh đăng ký cho các em dự Lễ phát nguyện Sen Trắng với Huynh trưởng phụ trách đoàn.', HienThi: 'Hiện', NguoiDang: 'Gia Trưởng' }];
-  let settings = { TEN_GD:'GIA ĐÌNH PHẬT TỬ KHÁNH LONG', DIA_CHI:'', THANG_PHAT_NGUYEN:'6', SO_BUOI_VANG:'3', BAC_OANHVU:'Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay', BAC_THIEU:'Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện',
+  let settings = { TEN_GD:'GIA ĐÌNH PHẬT TỬ CHÁNH TUỆ', DIA_CHI:'', THANG_PHAT_NGUYEN:'6', SO_BUOI_VANG:'3', BAC_OANHVU:'Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay', BAC_THIEU:'Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện',
     BAC_THANH:'Bậc 1, Bậc 2, Bậc 3, Bậc 4', BAC_HTR:'Kiên, Trì, Định, Lực', CAP_HTR:'Tập, Tín, Tấn, Dũng', DS_TRAI:'Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh, Trại Họp Bạn',
     LH_GT_TEN:'Nguyễn Minh Tâm', LH_GT_SDT:'0909123456', LH_OV_TEN:'Trần Diệu Hiền', LH_OV_SDT:'0918234567', LH_THIEU_TEN:'Lê Quảng Đức', LH_THIEU_SDT:'0937345678', LH_THANH_TEN:'Phạm Nguyên Minh', LH_THANH_SDT:'0978456789' };
   const now = () => { const d = new Date(); return iso(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
@@ -1329,6 +1456,12 @@ const DEMO = API_URL ? null : (function(){
     saveAttendance(_, Ngay, Nganh, ids, ph){ const SiSo = members.filter(m => m.Nganh === Nganh && m.TrangThai === ACT).length;
       const rec = { Ngay, Nganh, CoMat: ids.join(','), SoCoMat: String(ids.length), SiSo: String(SiSo), NguoiDiemDanh: 'Gia Trưởng', CoPhep: (ph || []).join(',') };
       const i = diemDanh.findIndex(r => r.Ngay === Ngay && r.Nganh === Nganh); i >= 0 ? diemDanh[i] = rec : diemDanh.push(rec); return rec; },
+    saveFilteredAttendance(token, Ngay, Nganh, ids, ph, scope){
+      const previous = diemDanh.find(r => r.Ngay === Ngay && r.Nganh === Nganh);
+      const visible = new Set(scope);
+      const outsideScope = value => L(value).filter(id => !visible.has(id));
+      return this.saveAttendance(token, Ngay, Nganh, [...outsideScope(previous?.CoMat), ...ids], [...outsideScope(previous?.CoPhep), ...ph]);
+    },
     saveNotice(_, x){ x.ID = x.ID || 'TB' + Date.now(); x.NguoiDang = 'Gia Trưởng'; const i = thongBao.findIndex(y => y.ID === x.ID); i >= 0 ? thongBao[i] = x : thongBao.push(x); return x; },
     deleteNotice(_, id){ const i = thongBao.findIndex(x => x.ID === id); if (i >= 0) thongBao.splice(i,1); return true; },
     saveEvent(_, x){ x.ID = x.ID || 'LE' + Date.now(); const i = le.findIndex(y => y.ID === x.ID); i >= 0 ? le[i] = x : le.push(x); return x; },

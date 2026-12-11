@@ -135,7 +135,7 @@ function login(pin){
 }
 
 /* ------------------------- API ------------------------- */
-const API = { getPublicData, getMemberHistory, login, getAdminData, saveMember, saveAttendance,
+const API = { getPublicData, getMemberHistory, login, getAdminData, saveMember, saveAttendance, saveFilteredAttendance,
               saveNotice, deleteNotice, saveEvent, deleteEvent, saveSettings, uploadPhoto, removePhoto };
 
 function doPost(e){
@@ -294,12 +294,30 @@ function saveMember(token, m){
 }
 
 function saveAttendance(token, ngay, nganh, ids, phep){
+  return writeAttendance_(token, ngay, nganh, ids, phep);
+}
+
+function saveFilteredAttendance(token, ngay, nganh, ids, phep, scope){
+  if (!Array.isArray(scope) || !scope.length) throw new Error('Danh sách điểm danh đang trống.');
+  return writeAttendance_(token, ngay, nganh, ids, phep, new Set(scope));
+}
+
+function writeAttendance_(token, ngay, nganh, ids, phep, scope){
   const who = auth_(token);
   return withLock_(() => {
-    const siSo = rows_(SH.TV).filter(r => r.Nganh === nganh && (r.TrangThai || ACTIVE) === ACTIVE).length;
-    const rec = { Ngay: ngay, Nganh: nganh, CoMat: (ids || []).join(','), SoCoMat: String((ids || []).length), SiSo: String(siSo), NguoiDiemDanh: who, CoPhep: (phep || []).join(',') };
+    const members = rows_(SH.TV).filter(r => r.Nganh === nganh && (r.TrangThai || ACTIVE) === ACTIVE);
     const ex = rows_(SH.DD).find(r => r.Ngay === ngay && r.Nganh === nganh);
+    let present = ids || [], excused = phep || [];
+    if (scope){
+      const activeIds = new Set(members.map(m => m.ID));
+      if ([...scope].some(id => !activeIds.has(id))) throw new Error('Danh sách ngành đã thay đổi. Vui lòng tải lại trang.');
+      const outsideScope = value => String(value || '').split(',').map(id => id.trim()).filter(id => id && !scope.has(id));
+      present = [...outsideScope(ex?.CoMat), ...present.filter(id => scope.has(id))];
+      excused = [...outsideScope(ex?.CoPhep), ...excused.filter(id => scope.has(id))];
+    }
+    const rec = { Ngay: ngay, Nganh: nganh, CoMat: present.join(','), SoCoMat: String(present.length), SiSo: String(members.length), NguoiDiemDanh: who, CoPhep: excused.join(',') };
     if (ex) update_(SH.DD, ex._row, toRow_(SH.DD, rec)); else append_(SH.DD, toRow_(SH.DD, rec));
+    SpreadsheetApp.flush();
     return rec;
   });
 }
