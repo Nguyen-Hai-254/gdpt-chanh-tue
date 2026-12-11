@@ -1,0 +1,405 @@
+/*****************************************************************
+ *  QUẢN LÝ GIA ĐÌNH PHẬT TỬ  –  API trên Google Apps Script
+ *  (Giao diện index.html đặt trên Netlify, gọi về API này)
+ *  ---------------------------------------------------------------
+ *   1) Tạo Google Sheet mới > Tiện ích mở rộng > Apps Script
+ *   2) Dán toàn bộ file này vào Code.gs
+ *   3) Chọn hàm setup > Chạy (cấp quyền 1 lần)
+ *   4) Triển khai > Tùy chọn triển khai mới > Ứng dụng web
+ *        Thực thi với tư cách: Tôi   |   Ai có quyền truy cập: Bất kỳ ai
+ *   5) Copy link /exec dán vào API_URL đầu file index.html
+ *   6) PIN mặc định 1234 – đổi ngay trong tab Admin của Sheet
+ *****************************************************************/
+
+const SH = { CAIDAT:'CaiDat', ADMIN:'Admin', TV:'ThanhVien', DD:'DiemDanh', LE:'LichLe', TB:'ThongBao', LS:'LichSu' };
+
+const HEAD = {
+  CaiDat:   ['Khoa','GiaTri','GhiChu'],
+  Admin:    ['Ten','PIN','GhiChu'],
+  ThanhVien:['ID','HoTen','PhapDanh','GioiTinh','NgaySinh','Nganh','Bac','Cap','Trai','NgayVao','QuyY','PhatNguyen','TrangThai','SDT','GhiChu','CapNhat','SDTPhuHuynh','Anh'],
+  DiemDanh: ['Ngay','Nganh','CoMat','SoCoMat','SiSo','NguoiDiemDanh','CoPhep'],
+  LichLe:   ['ID','TenLe','Ngay','Thang','AmLich','GhiChu'],
+  ThongBao: ['ID','Ngay','NoiDung','HienThi','NguoiDang'],
+  LichSu:   ['ThoiGian','ID','HoTen','Loai','ChiTiet','NguoiSua']
+};
+
+const DS_NGANH = ['Oanh Vũ','Thiếu','Thanh'];
+const ACTIVE = 'Đang sinh hoạt';
+const TZ = 'Asia/Ho_Chi_Minh';
+
+const CONTACT_ROLES = [
+  ['GT', 'Gia Trưởng', ''],
+  ['LDT_NAM', 'Liên Đoàn Trưởng Nam', ''],
+  ['LDT_NU', 'Liên Đoàn Trưởng Nữ', ''],
+  ['OV_NAM', 'Trưởng ngành Oanh Vũ Nam', 'Oanh Vũ'],
+  ['OV_NU', 'Trưởng ngành Oanh Vũ Nữ', 'Oanh Vũ'],
+  ['THIEU_NAM', 'Trưởng ngành Thiếu Nam', 'Thiếu'],
+  ['THIEU_NU', 'Trưởng ngành Thiếu Nữ', 'Thiếu'],
+  ['THANH_NAM', 'Trưởng ngành Thanh Nam', 'Thanh'],
+  ['THANH_NU', 'Trưởng ngành Thanh Nữ', 'Thanh'],
+  ['OV', 'Trưởng ngành Oanh Vũ', 'Oanh Vũ'],
+  ['THIEU', 'Trưởng ngành Thiếu', 'Thiếu'],
+  ['THANH', 'Trưởng ngành Thanh', 'Thanh']
+];
+
+const DEFAULT_SETTINGS = [
+  ['TEN_GD','GIA ĐÌNH PHẬT TỬ ','Tên hiển thị trên app'],
+  ['DIA_CHI','','Chùa / địa chỉ (hiện dưới tên GĐ)'],
+  ['THANG_PHAT_NGUYEN','6','Sinh hoạt đủ bao nhiêu tháng thì đề xuất phát nguyện Sen Trắng'],
+  ['SO_BUOI_VANG','3','Vắng liên tiếp bao nhiêu buổi thì cảnh báo'],
+  ['BAC_OANHVU','Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay','Bậc học Oanh Vũ (cách nhau dấu phẩy)'],
+  ['BAC_THIEU','Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện','Bậc học ngành Thiếu'],
+  ['BAC_THANH','Bậc 1, Bậc 2, Bậc 3, Bậc 4','Bậc học ngành Thanh – sửa theo nội quy'],
+  ['BAC_HTR','Kiên, Trì, Định, Lực','Bậc học Huynh trưởng'],
+  ['CAP_HTR','Tập, Tín, Tấn, Dũng','Cấp Huynh trưởng'],
+  ['DS_TRAI','Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh, Trại Họp Bạn','Các trại (cách nhau dấu phẩy)'],
+  ...CONTACT_ROLES.flatMap(([key, role]) => [
+    [`LH_${key}_TEN`, '', role],
+    [`LH_${key}_SDT`, '', '']
+  ])
+];
+const SETTING_KEYS = DEFAULT_SETTINGS.map(r => r[0]);
+
+const DEFAULT_LE = [
+  ['Tết Nguyên Đán', 1, 1, 'Âm', ''],
+  ['Rằm tháng Giêng', 15, 1, 'Âm', ''],
+  ['Vía Đức Phật Xuất Gia', 8, 2, 'Âm', ''],
+  ['Vía Đức Phật Nhập Niết Bàn', 15, 2, 'Âm', ''],
+  ['Đại lễ Phật Đản', 15, 4, 'Âm', ''],
+  ['Đại lễ Vu Lan', 15, 7, 'Âm', ''],
+  ['Vía Đức Phật Thành Đạo', 8, 12, 'Âm', '']
+];
+
+/* ------------------------- TIỆN ÍCH ------------------------- */
+function sh_(n){ return SpreadsheetApp.getActive().getSheetByName(n); }
+function now_(){ return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
+function today_(){ return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+function str_(v){ return v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : (v == null ? '' : String(v).trim()); }
+
+function rows_(name){
+  const s = sh_(name), last = s.getLastRow(), h = HEAD[name];
+  if (last < 2) return [];
+  return s.getRange(2, 1, last - 1, h.length).getValues().map((r, i) => {
+    const o = { _row: i + 2 };
+    h.forEach((k, j) => o[k] = str_(r[j]));
+    return o;
+  });
+}
+function clean_(list){ return list.map(o => { const c = Object.assign({}, o); delete c._row; return c; }); }
+
+function append_(name, row){
+  const s = sh_(name), r = s.getLastRow() + 1;
+  if (r > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 200);
+  s.getRange(r, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+}
+function update_(name, rowIdx, row){
+  sh_(name).getRange(rowIdx, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+}
+function toRow_(name, o){ return HEAD[name].map(k => o[k] == null ? '' : String(o[k])); }
+
+function withLock_(fn){
+  const l = LockService.getScriptLock(); l.waitLock(20000);
+  try { return fn(); } finally { l.releaseLock(); }
+}
+
+function parseDate_(s){
+  s = String(s || '').trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return { y:+m[1], m:+m[2], d:+m[3] };
+  if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))) return { y:+m[3], m:+m[2], d:+m[1] };
+  return null;
+}
+
+function settings_(){
+  const o = {};
+  rows_(SH.CAIDAT).forEach(r => { if (r.Khoa) o[r.Khoa] = r.GiaTri; });
+  return o;
+}
+
+/* ------------------------- ĐĂNG NHẬP ------------------------- */
+function auth_(token){
+  const name = token && CacheService.getScriptCache().get('tk_' + token);
+  if (!name) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+  return name;
+}
+
+function login(pin){
+  const c = CacheService.getScriptCache();
+  const fails = Number(c.get('fails') || 0);
+  if (fails >= 10) throw new Error('Nhập sai quá nhiều lần. Thử lại sau 10 phút.');
+  pin = String(pin || '').trim();
+  const a = pin && rows_(SH.ADMIN).find(r => r.PIN === pin);
+  if (!a){ c.put('fails', String(fails + 1), 600); throw new Error('Mã PIN không đúng.'); }
+  const token = Utilities.getUuid(), name = a.Ten || 'Admin';
+  c.put('tk_' + token, name, 21600); // 6 giờ
+  return { token, name };
+}
+
+/* ------------------------- API ------------------------- */
+const API = { getPublicData, getMemberHistory, login, getAdminData, saveMember, saveAttendance,
+              saveNotice, deleteNotice, saveEvent, deleteEvent, saveSettings, uploadPhoto, removePhoto };
+
+function doPost(e){
+  let out;
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    const fn = API[body.action];
+    if (!fn) throw new Error('Không có chức năng: ' + body.action);
+    out = { ok: true, data: fn.apply(null, body.args || []) };
+  } catch (err) { out = { ok: false, error: err.message || String(err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(){
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, data: 'API ' + (settings_().TEN_GD || 'GĐPT') + ' đang chạy' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Dữ liệu công khai cho phụ huynh – KHÔNG có SĐT, ngày sinh đầy đủ, danh sách vắng/nghỉ */
+function getPublicData(){
+  const st = settings_();
+  const act = rows_(SH.TV).filter(r => (r.TrangThai || ACTIVE) === ACTIVE);
+  const stats = { tong:0, htr:0, nam:0, nu:0, nganh:{} };
+  DS_NGANH.forEach(n => stats.nganh[n] = 0);
+  act.forEach(r => {
+    if (r.Nganh === 'Huynh Trưởng') { stats.htr++; return; }
+    stats.tong++;
+    stats.nganh[r.Nganh] = (stats.nganh[r.Nganh] || 0) + 1;
+    if (r.GioiTinh === 'Nữ') stats.nu++; else stats.nam++;
+  });
+
+  const now = new Date();
+  const mNow = Number(Utilities.formatDate(now, TZ, 'M'));
+  const sinhNhat = act.map(r => ({ r, d: parseDate_(r.NgaySinh) }))
+    .filter(x => x.d && x.d.m === mNow)
+    .sort((a, b) => a.d.d - b.d.d)
+    .map(x => ({ ten: x.r.HoTen, nganh: x.r.Nganh, ngay: ('0'+x.d.d).slice(-2) + '/' + ('0'+x.d.m).slice(-2) }));
+
+  // Tỉ lệ tham gia 6 tháng gần đây
+  const dd = rows_(SH.DD), months = {};
+  dd.forEach(r => {
+    const k = String(r.Ngay).slice(0, 7);
+    months[k] = months[k] || { c:0, s:0 };
+    months[k].c += Number(r.SoCoMat) || 0; months[k].s += Number(r.SiSo) || 0;
+  });
+  const thamGia6 = [];
+  for (let i = 5; i >= 0; i--){
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const k = Utilities.formatDate(d, TZ, 'yyyy-MM');
+    if (months[k] && months[k].s) thamGia6.push({ thang: Utilities.formatDate(d, TZ, 'MM/yy'), tyLe: Math.round(months[k].c / months[k].s * 100) });
+  }
+  const kNow = Utilities.formatDate(now, TZ, 'yyyy-MM');
+
+  const thongBao = rows_(SH.TB).filter(r => r.HienThi !== 'Ẩn')
+    .sort((a, b) => String(b.Ngay).localeCompare(String(a.Ngay))).slice(0, 10)
+    .map(r => ({ Ngay: r.Ngay, NoiDung: r.NoiDung }));
+
+  return {
+    tenGD: st.TEN_GD || 'Gia Đình Phật Tử', diaChi: st.DIA_CHI || '',
+    lienHe: CONTACT_ROLES.map(([key, vai, nganh]) => ({
+      vai, nganh, ten: st[`LH_${key}_TEN`] || '', sdt: st[`LH_${key}_SDT`] || ''
+    })).filter(contact => contact.ten || contact.sdt),
+    stats, sinhNhat, thongBao, thamGia6,
+    thamGia: { tyLe: months[kNow] && months[kNow].s ? Math.round(months[kNow].c / months[kNow].s * 100) : null },
+    le: clean_(rows_(SH.LE)),
+    doan: act.filter(r => r.Nganh !== 'Huynh Trưởng').map(r => ({ ID: r.ID, HoTen: r.HoTen, Nganh: r.Nganh }))
+  };
+}
+
+/** Phụ huynh xem lịch sử sinh hoạt của con – xác nhận bằng 4 số cuối SĐT đã đăng ký */
+function getMemberHistory(id, code){
+  const c = CacheService.getScriptCache(), k = 'hf_' + id, f = Number(c.get(k) || 0);
+  if (f >= 5) throw new Error('Nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.');
+  const m = rows_(SH.TV).find(r => r.ID === id && (r.TrangThai || ACTIVE) === ACTIVE && r.Nganh !== 'Huynh Trưởng');
+  if (!m) throw new Error('Không tìm thấy đoàn sinh.');
+  const phone = String(m.SDTPhuHuynh).replace(/\D/g, '');
+  if (phone.length < 4) throw new Error('Gia Đình chưa có SĐT phụ huynh của em này. Vui lòng liên hệ Huynh trưởng.');
+  if (String(code || '').replace(/\D/g, '') !== phone.slice(-4)){ c.put(k, String(f + 1), 900); throw new Error('Mã xác nhận chưa đúng.'); }
+  const jv = parseDate_(m.NgayVao), jvs = jv ? jv.y + '-' + ('0'+jv.m).slice(-2) + '-' + ('0'+jv.d).slice(-2) : '';
+  const sessions = rows_(SH.DD).filter(r => r.Nganh === m.Nganh && (!jvs || r.Ngay >= jvs))
+    .sort((a, b) => String(b.Ngay).localeCompare(String(a.Ngay))).slice(0, 26)
+    .map(r => ({ Ngay: r.Ngay, tt: String(r.CoMat).split(',').indexOf(m.ID) >= 0 ? 'co' : (String(r.CoPhep || '').split(',').indexOf(m.ID) >= 0 ? 'phep' : 'vang') }));
+  const MOC = ['Vào GĐ','Lên bậc','Quy y','Phát nguyện','Đi trại','Chuyển ngành'];
+  const moc = rows_(SH.LS).filter(l => l.ID === id && MOC.indexOf(l.Loai) >= 0).map(l => ({ ThoiGian: l.ThoiGian, Loai: l.Loai, ChiTiet: l.ChiTiet }));
+  return { Anh: m.Anh, HoTen: m.HoTen, PhapDanh: m.PhapDanh, Nganh: m.Nganh, Bac: m.Bac, NgayVao: m.NgayVao, QuyY: m.QuyY, PhatNguyen: m.PhatNguyen, sessions, moc };
+}
+
+/** Dữ liệu đầy đủ cho Admin */
+function getAdminData(token){
+  const name = auth_(token);
+  fixMembers_();
+  return {
+    name, settings: settings_(),
+    members: clean_(rows_(SH.TV)),
+    diemDanh: clean_(rows_(SH.DD)),
+    lichSu: clean_(rows_(SH.LS)),
+    thongBao: clean_(rows_(SH.TB)),
+    le: clean_(rows_(SH.LE))
+  };
+}
+
+/** Gắn mã cho các dòng dán tay vào sheet ThanhVien mà chưa có ID / trạng thái */
+function fixMembers_(){
+  const list = rows_(SH.TV);
+  if (!list.some(r => r.HoTen && (!r.ID || !r.TrangThai))) return;
+  withLock_(() => {
+    let max = list.reduce((a, r) => Math.max(a, Number(String(r.ID).replace(/\D/g, '')) || 0), 0);
+    list.forEach(r => {
+      if (!r.HoTen || (r.ID && r.TrangThai)) return;
+      if (!r.ID) r.ID = 'TV' + String(++max).padStart(4, '0');
+      if (!r.TrangThai) r.TrangThai = ACTIVE;
+      update_(SH.TV, r._row, toRow_(SH.TV, r));
+    });
+  });
+}
+
+/* ------------------------- GHI DỮ LIỆU ------------------------- */
+const TRACK = { Nganh:'Chuyển ngành', Bac:'Lên bậc', Cap:'Lên cấp', TrangThai:'', QuyY:'Quy y', PhatNguyen:'Phát nguyện', Trai:'Đi trại' };
+
+function saveMember(token, m){
+  const who = auth_(token);
+  return withLock_(() => {
+    const all = rows_(SH.TV), logs = [];
+    const log = (loai, ct) => {
+      const l = { ThoiGian: now_(), ID: m.ID, HoTen: m.HoTen, Loai: loai, ChiTiet: ct, NguoiSua: who };
+      append_(SH.LS, toRow_(SH.LS, l)); logs.push(l);
+    };
+    m.HoTen = String(m.HoTen || '').trim();
+    if (!m.HoTen) throw new Error('Chưa nhập họ tên.');
+    m.TrangThai = m.TrangThai || ACTIVE;
+    m.CapNhat = now_();
+    const old = m.ID ? all.find(r => r.ID === m.ID) : null;
+
+    if (!old){
+      const max = all.reduce((a, r) => Math.max(a, Number(String(r.ID).replace(/\D/g, '')) || 0), 0);
+      m.ID = 'TV' + String(max + 1).padStart(4, '0');
+      if (!m.NgayVao) m.NgayVao = today_();
+      append_(SH.TV, toRow_(SH.TV, m));
+      log('Vào GĐ', m.Nganh);
+    } else {
+      update_(SH.TV, old._row, toRow_(SH.TV, m));
+      Object.keys(TRACK).forEach(k => {
+        const a = String(old[k] || ''), b = String(m[k] || '');
+        if (a === b) return;
+        if (k === 'TrangThai') return log(b === ACTIVE ? 'Quay lại' : b, (a || ACTIVE) + ' → ' + b);
+        if (k === 'QuyY' || k === 'PhatNguyen') return b ? log(TRACK[k], b) : null;
+        if (k === 'Trai'){
+          const olds = a.split(',').map(x => x.trim());
+          const added = b.split(',').map(x => x.trim()).filter(x => x && olds.indexOf(x) < 0);
+          return added.length ? log('Đi trại', added.join(', ')) : null;
+        }
+        if (b) log(TRACK[k], (a ? a + ' → ' : '') + b);
+      });
+    }
+    return { member: m, logs };
+  });
+}
+
+function saveAttendance(token, ngay, nganh, ids, phep){
+  const who = auth_(token);
+  return withLock_(() => {
+    const siSo = rows_(SH.TV).filter(r => r.Nganh === nganh && (r.TrangThai || ACTIVE) === ACTIVE).length;
+    const rec = { Ngay: ngay, Nganh: nganh, CoMat: (ids || []).join(','), SoCoMat: String((ids || []).length), SiSo: String(siSo), NguoiDiemDanh: who, CoPhep: (phep || []).join(',') };
+    const ex = rows_(SH.DD).find(r => r.Ngay === ngay && r.Nganh === nganh);
+    if (ex) update_(SH.DD, ex._row, toRow_(SH.DD, rec)); else append_(SH.DD, toRow_(SH.DD, rec));
+    return rec;
+  });
+}
+
+function saveItem_(token, name, prefix, o, defaults){
+  const who = auth_(token);
+  return withLock_(() => {
+    const ex = o.ID ? rows_(name).find(r => r.ID === o.ID) : null;
+    if (!o.ID) o.ID = prefix + Date.now();
+    defaults(o, who);
+    if (ex) update_(name, ex._row, toRow_(name, o)); else append_(name, toRow_(name, o));
+    return o;
+  });
+}
+function deleteItem_(token, name, id){
+  auth_(token);
+  return withLock_(() => { const r = rows_(name).find(x => x.ID === id); if (r) sh_(name).deleteRow(r._row); return true; });
+}
+
+function saveNotice(token, n){
+  return saveItem_(token, SH.TB, 'TB', n, (o, who) => { o.Ngay = o.Ngay || today_(); o.HienThi = o.HienThi || 'Hiện'; o.NguoiDang = who; });
+}
+function deleteNotice(token, id){ return deleteItem_(token, SH.TB, id); }
+
+function saveEvent(token, e){
+  return saveItem_(token, SH.LE, 'LE', e, o => { o.AmLich = o.AmLich === 'Dương' ? 'Dương' : 'Âm'; });
+}
+function deleteEvent(token, id){ return deleteItem_(token, SH.LE, id); }
+
+function saveSettings(token, obj){
+  auth_(token);
+  return withLock_(() => {
+    // settings_() đọc giá trị ở dòng cuối khi một khóa xuất hiện nhiều lần.
+    const rowsByKey = new Map(rows_(SH.CAIDAT).map(r => [r.Khoa, r]));
+    SETTING_KEYS.forEach(k => {
+      if (!(k in obj)) return;
+      const v = String(obj[k] == null ? '' : obj[k]).trim();
+      const r = rowsByKey.get(k);
+      if (r) update_(SH.CAIDAT, r._row, [k, v, r.GhiChu]);
+      else append_(SH.CAIDAT, [k, v, '']);
+    });
+    return settings_();
+  });
+}
+
+/* ------------------------- ẢNH THÀNH VIÊN (Google Drive) ------------------------- */
+function photoFolder_(){
+  let folder = DriveApp.getRootFolder();
+  for (const name of ['Quản lý', 'Ảnh đại diện']){
+    const matches = folder.getFoldersByName(name);
+    folder = matches.hasNext() ? matches.next() : folder.createFolder(name);
+  }
+  return folder;
+}
+function trashPhoto_(v){ if (v && !/^https?:/.test(v)){ try { DriveApp.getFileById(v).setTrashed(true); } catch (e) {} } }
+
+/** Nhận ảnh đã thu nhỏ (dataURL JPEG ~40KB) từ web, lưu vào Drive, ghi mã file vào cột Anh */
+function uploadPhoto(token, id, dataUrl){
+  auth_(token);
+  const mm = String(dataUrl || '').match(/^data:(image\/[a-z]+);base64,(.+)$/);
+  if (!mm) throw new Error('Ảnh không hợp lệ.');
+  if (mm[2].length > 1500000) throw new Error('Ảnh quá lớn.');
+  return withLock_(() => {
+    const r = rows_(SH.TV).find(x => x.ID === id);
+    if (!r) throw new Error('Không tìm thấy thành viên.');
+    const f = photoFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(mm[2]), mm[1], id + '_' + Date.now() + '.jpg'));
+    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    trashPhoto_(r.Anh);
+    r.Anh = f.getId(); r.CapNhat = now_();
+    update_(SH.TV, r._row, toRow_(SH.TV, r));
+    return { Anh: r.Anh };
+  });
+}
+function removePhoto(token, id){
+  auth_(token);
+  return withLock_(() => {
+    const r = rows_(SH.TV).find(x => x.ID === id);
+    if (!r) throw new Error('Không tìm thấy thành viên.');
+    trashPhoto_(r.Anh); r.Anh = ''; r.CapNhat = now_();
+    update_(SH.TV, r._row, toRow_(SH.TV, r));
+    return { Anh: '' };
+  });
+}
+
+/* ------------------------- CÀI ĐẶT LẦN ĐẦU ------------------------- */
+function setup(){
+  const ss = SpreadsheetApp.getActive();
+  withLock_(photoFolder_); // tạo thư mục ảnh và xin quyền Google Drive
+  Object.keys(HEAD).forEach(n => {
+    const s = ss.getSheetByName(n) || ss.insertSheet(n);
+    s.getRange(1, 1, s.getMaxRows(), HEAD[n].length).setNumberFormat('@');
+    s.getRange(1, 1, 1, HEAD[n].length).setValues([HEAD[n]]).setFontWeight('bold').setBackground('#e7f1ec');
+    s.setFrozenRows(1);
+  });
+  const have = settings_();
+  DEFAULT_SETTINGS.forEach(r => { if (!(r[0] in have)) append_(SH.CAIDAT, r); });
+  if (sh_(SH.ADMIN).getLastRow() < 2) append_(SH.ADMIN, ['Gia Trưởng', '1234', 'ĐỔI MÃ PIN NÀY NGAY']);
+  if (sh_(SH.LE).getLastRow() < 2) DEFAULT_LE.forEach((l, i) => append_(SH.LE, ['LE' + (i + 1), l[0], String(l[1]), String(l[2]), l[3], l[4]]));
+  ['Sheet1', 'Trang tính1'].forEach(n => {
+    const s = ss.getSheetByName(n);
+    if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
+  });
+}
