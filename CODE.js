@@ -109,6 +109,10 @@ function parseDate_(s){
   return null;
 }
 
+function currentQuarter_(date = new Date()){
+  return Math.ceil(Number(Utilities.formatDate(date, TZ, 'M')) / 3);
+}
+
 function settings_(){
   const o = {};
   rows_(SH.CAIDAT).forEach(r => { if (r.Khoa) o[r.Khoa] = r.GiaTri; });
@@ -116,10 +120,27 @@ function settings_(){
 }
 
 /* ------------------------- ĐĂNG NHẬP ------------------------- */
+const SESSION_MS = 7 * 24 * 60 * 60 * 1000; // 7 ngày
+const SESSION_PREFIX = 'session_';
+
+function expiredSession_(){
+  const error = new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+  error.code = 'SESSION_EXPIRED';
+  return error;
+}
+
 function auth_(token){
-  const name = token && CacheService.getScriptCache().get('tk_' + token);
-  if (!name) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
-  return name;
+  const props = PropertiesService.getScriptProperties();
+  const key = SESSION_PREFIX + token;
+  const raw = token && props.getProperty(key);
+  if (!raw) throw expiredSession_();
+  let session;
+  try { session = JSON.parse(raw); } catch (e) { props.deleteProperty(key); }
+  if (!session || !session.name || session.expires <= Date.now()){
+    props.deleteProperty(key);
+    throw expiredSession_();
+  }
+  return session.name;
 }
 
 function login(pin){
@@ -130,12 +151,24 @@ function login(pin){
   const a = pin && rows_(SH.ADMIN).find(r => r.PIN === pin);
   if (!a){ c.put('fails', String(fails + 1), 600); throw new Error('Mã PIN không đúng.'); }
   const token = Utilities.getUuid(), name = a.Ten || 'Admin';
-  c.put('tk_' + token, name, 21600); // 6 giờ
+  const props = PropertiesService.getScriptProperties();
+  const now = Date.now();
+  const expired = Object.entries(props.getProperties()).filter(([key, value]) => {
+    if (!key.startsWith(SESSION_PREFIX)) return false;
+    try { return JSON.parse(value).expires <= now; } catch (e) { return true; }
+  }).map(([key]) => key);
+  expired.forEach(key => props.deleteProperty(key));
+  props.setProperty(SESSION_PREFIX + token, JSON.stringify({ name, expires: now + SESSION_MS }));
   return { token, name };
 }
 
+function logout(token){
+  if (token) PropertiesService.getScriptProperties().deleteProperty(SESSION_PREFIX + token);
+  return true;
+}
+
 /* ------------------------- API ------------------------- */
-const API = { getPublicData, getMemberHistory, login, getAdminData, saveMember, saveAttendance, saveFilteredAttendance,
+const API = { getPublicData, getMemberHistory, login, logout, getAdminData, saveMember, saveAttendance, saveFilteredAttendance,
               saveNotice, deleteNotice, saveEvent, deleteEvent, saveSettings, uploadPhoto, removePhoto };
 
 function doPost(e){
@@ -145,7 +178,10 @@ function doPost(e){
     const fn = API[body.action];
     if (!fn) throw new Error('Không có chức năng: ' + body.action);
     out = { ok: true, data: fn.apply(null, body.args || []) };
-  } catch (err) { out = { ok: false, error: err.message || String(err) }; }
+  } catch (err) {
+    out = { ok: false, error: err.message || String(err) };
+    if (err.code === 'SESSION_EXPIRED') out.code = err.code;
+  }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 function doGet(){
@@ -168,10 +204,15 @@ function getPublicData(){
 
   const now = new Date();
   const mNow = Number(Utilities.formatDate(now, TZ, 'M'));
-  const sinhNhat = act.map(r => ({ r, d: parseDate_(r.NgaySinh) }))
-    .filter(x => x.d && x.d.m === mNow)
-    .sort((a, b) => a.d.d - b.d.d)
-    .map(x => ({ ten: x.r.HoTen, nganh: x.r.Nganh, ngay: ('0'+x.d.d).slice(-2) + '/' + ('0'+x.d.m).slice(-2) }));
+  const quySinhNhat = currentQuarter_(now);
+  const birthdays = act.map(r => ({ r, d: parseDate_(r.NgaySinh) }))
+    .filter(x => x.d && Math.ceil(x.d.m / 3) === quySinhNhat)
+    .sort((a, b) => a.d.m - b.d.m || a.d.d - b.d.d);
+  const publicBirthday = ({ r, d }) => ({
+    ten: r.HoTen, nganh: r.Nganh, ngay: String(d.d).padStart(2, '0') + '/' + String(d.m).padStart(2, '0')
+  });
+  const sinhNhat = birthdays.filter(x => x.d.m === mNow).map(publicBirthday);
+  const sinhNhatQuy = birthdays.map(publicBirthday);
 
   // Tỉ lệ tham gia 6 tháng gần đây
   const dd = rows_(SH.DD), months = {};
@@ -197,7 +238,7 @@ function getPublicData(){
     lienHe: CONTACT_ROLES.map(([key, vai, nganh]) => ({
       vai, nganh, ten: st[`LH_${key}_TEN`] || '', sdt: st[`LH_${key}_SDT`] || ''
     })).filter(contact => contact.ten || contact.sdt),
-    stats, sinhNhat, thongBao, thamGia6,
+    stats, sinhNhat, sinhNhatQuy, quySinhNhat, thongBao, thamGia6,
     thamGia: { tyLe: months[kNow] && months[kNow].s ? Math.round(months[kNow].c / months[kNow].s * 100) : null },
     le: clean_(rows_(SH.LE)),
     doan: act.filter(r => r.Nganh !== 'Huynh Trưởng').map(r => ({ ID: r.ID, HoTen: r.HoTen, Nganh: r.Nganh }))
@@ -228,6 +269,7 @@ function getAdminData(token){
   fixMembers_();
   return {
     name, settings: settings_(),
+    quySinhNhat: currentQuarter_(),
     members: clean_(rows_(SH.TV)),
     diemDanh: clean_(rows_(SH.DD)),
     lichSu: clean_(rows_(SH.LS)),
