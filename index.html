@@ -114,6 +114,8 @@ img.av[data-a=zoom]{cursor:zoom-in}
 .seg button{flex:none;border:1px solid var(--bd);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:6px}
 .seg button.on{background:var(--pd);border-color:var(--pd);color:#fff}
 .seg button .ok{width:16px;height:16px;border-radius:50%;background:var(--p2);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center}
+.report-section + .report-section{margin-top:24px}
+.report-section h2{margin:0 0 12px;font-size:17px;font-weight:800}
 .search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:0 12px;margin-bottom:12px}
 .search input{border:0;outline:0;padding:12px 0;flex:1;font-size:15px;font-family:inherit;background:none}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:var(--tx);outline:none}
@@ -395,7 +397,9 @@ function zoomPhoto(u, name){ modal(`<h2>${esc(name)}</h2><img src="${esc(u)}" al
 
 /* =================== BIỂU ĐỒ =================== */
 function bars(items, suf=''){ const mx = Math.max(1, ...items.map(i => i.v || 0)); return items.map(i => `<div class="bar"><span class="l">${esc(i.l)}</span><span class="t"><i style="width:${(i.v||0)/mx*100}%"></i></span><span class="v">${i.v == null ? '–' : i.v + suf}</span></div>`).join(''); }
-function cols(items, cls=''){ const mx = Math.max(1, ...items.map(i => i.v || 0)); return `<div class="cols">${items.map(i => `<div class="col ${cls} ${i.hl ? 'hl' : ''}"><b>${i.t != null ? i.t : (i.v ?? '')}</b><i style="height:${(i.v||0)/mx*84}%"></i><span>${esc(i.l)}</span></div>`).join('')}</div>`; }
+function cols(items, cls='', max = Math.max(1, ...items.map(i => i.v || 0))){
+  return `<div class="cols">${items.map(i => `<div class="col ${cls} ${i.hl ? 'hl' : ''}"><b>${i.t ?? i.v ?? ''}</b>${i.v == null ? '' : `<i style="height:${i.v / max * 84}%"></i>`}<span>${esc(i.l)}</span></div>`).join('')}</div>`;
+}
 const dotsHtml = ses => `<div class="dots">${ses.slice().reverse().map(s => `<span class="dot ${s.tt}" title="${fd(pd(s.Ngay))}"></span>`).join('')}</div><div class="legend"><span><i style="background:var(--p2)"></i>Có mặt</span><span><i style="background:#e2b252"></i>Có phép</span><span><i style="background:#e9a99f"></i>Vắng</span></div>`;
 
 /* =================== KHỞI ĐỘNG & KHUNG =================== */
@@ -928,9 +932,49 @@ async function saveTV(id){
 }
 
 /* =================== ADMIN: BÁO CÁO =================== */
+function weeklyAttendance({ members, diemDanh }, t){
+  const groups = [['Thiếu Nam', 'Thiếu', 'Nam'], ['Thiếu Nữ', 'Thiếu', 'Nữ'], ['Oanh Nam', 'Oanh Vũ', 'Nam'], ['Oanh Nữ', 'Oanh Vũ', 'Nữ']];
+  const branches = new Set(groups.map(([, branch]) => branch));
+  const weekEnd = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() + (7 - d.getDay()) % 7);
+  const attendance = new Map();
+  let latest = null;
+  for (const record of diemDanh){
+    const date = pd(record.Ngay);
+    if (!branches.has(record.Nganh) || !date || date > t) continue;
+    const end = weekEnd(date), key = iso(end);
+    if (!latest || end > latest) latest = end;
+    if (!attendance.has(key)) attendance.set(key, new Map());
+    const week = attendance.get(key);
+    if (!week.has(record.Nganh)) week.set(record.Nganh, new Set());
+    const present = week.get(record.Nganh);
+    for (const id of L(record.CoMat)) present.add(id);
+  }
+
+  const end = latest || weekEnd(t);
+  const weeks = Array.from({ length: 6 }, (_, i) => {
+    const date = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 7 * (5 - i));
+    return { label: fdm(date), attendance: attendance.get(iso(date)) };
+  });
+  const genders = new Map(members.map(m => [String(m.ID), m.GioiTinh]));
+  const charts = groups.map(([title, nganh, gender]) => ({
+    title,
+    total: members.filter(m => m.Nganh === nganh && m.GioiTinh === gender && m.TrangThai === ACT).length,
+    items: weeks.map(({ label, attendance }, i) => {
+      const present = attendance?.get(nganh);
+      const count = present ? [...present].filter(id => genders.get(id) === gender).length : null;
+      return { l: label, v: count, t: count ?? '–', hl: i === weeks.length - 1 };
+    })
+  }));
+  const max = Math.max(1, ...charts.flatMap(({ items }) => items.map(i => i.v ?? 0)));
+  return `<section class="report-section" style="margin-top:24px" aria-labelledby="report-weekly-attendance">
+    <h2 id="report-weekly-attendance">Số lượng duy trì theo tuần</h2>
+    <p class="lead">Số đoàn sinh có mặt ít nhất một buổi trong tuần. Mốc ngày là Chủ nhật. Dấu – là tuần chưa có điểm danh cho nhóm.</p>
+    <div class="grid g2">${charts.map(({ title, total, items }) => `<div class="card"><h3>${title} <small>Sĩ số hiện tại · ${total}</small></h3>${cols(items, '', max)}</div>`).join('')}</div>
+  </section>`;
+}
 function vBC(){
   const C = core(), { A, st, M, t, y, mo, act, ds, ht, mNow, mPrev } = C;
-  const segs = [['ky','Theo kỳ'],['kt','🏆 Khen thưởng'],['tong','Tổng hợp'],['xu','Xu hướng'],['htr','Huynh trưởng'],['ds','Đoàn sinh']];
+  const segs = [['ky','Theo kỳ'],['kt','🏆 Khen thưởng'],['tong','Tổng hợp'],['xu','Xu hướng'],['tv','Cấp bậc & Tu học']];
   let body = '';
   if (S.bcSeg === 'ky') body = kyBody();
   if (S.bcSeg === 'kt') body = ktBody();
@@ -957,7 +1001,7 @@ function vBC(){
         <tr><td>Quý ${q+1}</td><td><b>${pct(qN)}</b></td><td>${delta(qN, qP, '%')}</td></tr>
         <tr><td>Quý trước</td><td>${pct(qP)}</td><td></td></tr></table></div>
       <div class="card"><h3>Gửi báo cáo cho Tỉnh / Trung ương</h3><p class="mu" style="margin-top:0">Tạo bản tóm tắt dạng chữ để dán vào Zalo hoặc email.</p><button class="btn full" data-a="copyBC">${I('copy',18)} Sao chép báo cáo</button></div>
-    </div>`;
+    </div>${weeklyAttendance(A, t)}`;
   }
   if (S.bcSeg === 'xu'){
     const six = []; for (let i = 11; i >= 0; i--){ const s0 = new Date(y, mo-i, 1), e = i === 0 ? t : new Date(y, mo-i+1, 0); six.push({ l: p2(s0.getMonth()+1) + '/' + String(s0.getFullYear()).slice(2), ds: countAt(e).ds, r: rate(s0, e) }); }
@@ -972,23 +1016,27 @@ function vBC(){
       <div class="card"><h3>Tháng hay có bạn mới</h3><p class="mu" style="margin-top:0">${mj ? `Nhiều nhất vào <b>tháng ${joins.indexOf(mj)+1}</b>.` : 'Chưa đủ dữ liệu.'}</p>${cols(joins.map((v,i) => ({ l: i+1, v, hl: v === mj && mj > 0 })), 'b')}</div>
     </div>`;
   }
-  if (S.bcSeg === 'htr'){
-    const cnt = f => ht.filter(f).length;
-    body = `<div class="grid g3">
-      <div class="card"><h3>Theo cấp</h3>${bars([...L(st.CAP_HTR).map(c => ({ l: 'Cấp ' + c, v: cnt(m => m.Cap === c) })), { l: 'Chưa có cấp', v: cnt(m => !m.Cap) }])}</div>
-      <div class="card"><h3>Bậc học</h3>${bars([...L(st.BAC_HTR).map(b => ({ l: 'Bậc ' + b, v: cnt(m => m.Bac === b) })), { l: 'Chưa học', v: cnt(m => !m.Bac) }])}</div>
-      <div class="card"><h3>Đã dự trại</h3>${bars(L(st.DS_TRAI).map(tr => ({ l: tr, v: cnt(m => L(m.Trai).includes(tr)) })))}</div>
-    </div>`;
-  }
-  if (S.bcSeg === 'ds'){
+  if (S.bcSeg === 'tv'){
     const cnt = (a, f) => a.filter(f).length, bn = { 'Oanh Vũ': st.BAC_OANHVU, 'Thiếu': st.BAC_THIEU, 'Thanh': st.BAC_THANH };
-    body = `<div class="kpis">
-      <div class="kpi"><b>${cnt(ds, m => m.QuyY || m.PhapDanh)}</b><span>Đã quy y</span></div>
-      <div class="kpi"><b>${cnt(ds, m => m.PhatNguyen)}</b><span>Đã phát nguyện</span></div>
-      <div class="kpi"><b>${cnt(ds, m => L(m.Trai).length)}</b><span>Đã đi trại</span></div>
-      <div class="kpi"><b>${cnt(ds, m => !m.Bac)}</b><span>Chưa xếp bậc</span></div></div>
+    body = `<section class="report-section" aria-labelledby="report-ht">
+      <h2 id="report-ht">Huynh trưởng</h2>
+      <div class="grid g3">
+        <div class="card"><h3>Theo cấp</h3>${bars([...L(st.CAP_HTR).map(c => ({ l: 'Cấp ' + c, v: cnt(ht, m => m.Cap === c) })), { l: 'Chưa có cấp', v: cnt(ht, m => !m.Cap) }])}</div>
+        <div class="card"><h3>Bậc học</h3>${bars([...L(st.BAC_HTR).map(b => ({ l: 'Bậc ' + b, v: cnt(ht, m => m.Bac === b) })), { l: 'Chưa học', v: cnt(ht, m => !m.Bac) }])}</div>
+        <div class="card"><h3>Đã dự trại</h3>${bars(L(st.DS_TRAI).map(tr => ({ l: tr, v: cnt(ht, m => L(m.Trai).includes(tr)) })))}</div>
+      </div>
+    </section>
+    <section class="report-section" aria-labelledby="report-ds">
+      <h2 id="report-ds">Đoàn sinh</h2>
+      <div class="kpis">
+        <div class="kpi"><b>${cnt(ds, m => m.QuyY || m.PhapDanh)}</b><span>Đã quy y</span></div>
+        <div class="kpi"><b>${cnt(ds, m => m.PhatNguyen)}</b><span>Đã phát nguyện</span></div>
+        <div class="kpi"><b>${cnt(ds, m => L(m.Trai).length)}</b><span>Đã đi trại</span></div>
+        <div class="kpi"><b>${cnt(ds, m => !m.Bac)}</b><span>Chưa xếp bậc</span></div>
+      </div>
       <div class="grid g3" style="margin-top:14px">${DSN.map(n => { const a = ds.filter(m => m.Nganh === n); return `<div class="card"><h3>${ngLabel(n)} <small>${a.length}</small></h3>${bars([...L(bn[n]).map(b => ({ l: b, v: cnt(a, m => m.Bac === b) })), { l: 'Chưa xếp', v: cnt(a, m => !m.Bac) }])}</div>`; }).join('')}</div>
-      <div class="card" style="margin-top:14px"><h3>Đoàn sinh đã dự trại</h3>${bars(L(st.DS_TRAI).map(tr => ({ l: tr, v: cnt(ds, m => L(m.Trai).includes(tr)) })))}</div>`;
+      <div class="card" style="margin-top:14px"><h3>Đoàn sinh đã dự trại</h3>${bars(L(st.DS_TRAI).map(tr => ({ l: tr, v: cnt(ds, m => L(m.Trai).includes(tr)) })))}</div>
+    </section>`;
   }
   $('#app').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="h1">Báo cáo</div><p class="lead">Số liệu tính đến ${fd(t)}</p></div><button class="btn sec" data-a="copyBC">${I('copy',18)} Sao chép</button></div>
     <div class="seg">${segs.map(([k,l]) => `<button data-a="bcSeg" data-v="${k}" class="${S.bcSeg === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}`;
