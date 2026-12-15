@@ -61,6 +61,7 @@ nav.bnav button.on{color:var(--p);background:var(--pl)}
   header.top .brand{visibility:hidden}
   nav.bnav{display:none}
   main{padding:8px 32px 48px}
+  #app:has(> .plan-scroll){max-width:none;padding-inline:16px}
 }
 
 /* ---------- Thành phần ---------- */
@@ -116,6 +117,24 @@ img.av[data-a=zoom]{cursor:zoom-in}
 .seg button .ok{width:16px;height:16px;border-radius:50%;background:var(--p2);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center}
 .report-section + .report-section{margin-top:24px}
 .report-section h2{margin:0 0 12px;font-size:17px;font-weight:800}
+.plan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.plan-head select{width:auto}
+.plan-scroll{overflow:auto;border:1px solid var(--bd);border-radius:12px;background:#fff}
+.plan-table{min-width:1060px;table-layout:fixed}
+.plan-table th,.plan-table td{border:1px solid var(--bd);padding:0;text-align:left;vertical-align:top}
+.plan-table thead th{padding:10px;text-align:center;background:var(--pll)}
+.plan-table th:first-child{width:82px}
+.plan-table th:last-child{width:150px}
+.plan-table tbody th{padding:10px;background:var(--pll);color:var(--tx)}
+.plan-table td.plan-empty{background:var(--bg)}
+.plan-day{display:flex;justify-content:space-between;gap:4px;padding:6px 8px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mu)}
+.plan-day time{font-weight:700;color:var(--tx)}
+.plan-content{display:block;width:100%;min-height:86px;padding:8px;text-align:left;border:0;background:transparent;color:var(--tx);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.plan-content:hover{background:var(--pll)}
+.plan-content span{display:block}
+.plan-content span + span{margin-top:6px}
+.plan-content .event{color:var(--red);font-weight:800;font-size:16px;text-transform:uppercase}
+.plan-content .other{color:var(--blue)}
 .search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:0 12px;margin-bottom:12px}
 .search input{border:0;outline:0;padding:12px 0;flex:1;font-size:15px;font-family:inherit;background:none}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:var(--tx);outline:none}
@@ -185,6 +204,25 @@ tr:last-child td{border-bottom:0}
 @media(min-width:760px){.modal{align-items:center}.sheet{border-radius:24px}}
 .sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--bd);margin:-8px auto 12px}
 .sheet h2{margin:0 0 4px;font-size:19px;font-weight:800}
+.sheet[data-variant^="plan"]{max-width:460px;padding-inline:24px}
+.sheet[data-variant="plan-editor"]{max-width:780px}
+.plan-modal-title{padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--bd)}
+.plan-modal-title h2{margin:0;font-size:21px;color:var(--pd)}
+.plan-entry{min-width:0;margin:0 0 12px;padding:14px;border:1px solid var(--bd);border-radius:14px;background:var(--pll)}
+.plan-entry-head{display:flex;align-items:flex-end;gap:10px}
+.plan-entry-head > label,.plan-level{flex:1;min-width:0}
+.plan-entry-head label.f{margin:0}
+.plan-entry-head select{margin-top:5px}
+.plan-entry-head .btn{flex:none;min-height:42px;white-space:nowrap}
+.plan-entry textarea{display:block;min-height:90px;margin-top:10px}
+.plan-modal-actions{justify-content:flex-end;padding-top:14px;border-top:1px solid var(--bd)}
+.plan-modal-actions .btn:last-child{flex:0 0 auto;min-width:110px}
+@media(max-width:480px){
+  .sheet[data-variant^="plan"]{padding-inline:14px}
+  .plan-entry{padding:10px}
+  .plan-entry-head{gap:6px}
+  .plan-entry-head select,.plan-entry-head .btn{padding-inline:8px;font-size:13px}
+}
 .auth-spinner{width:1em;height:1em;flex:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:auth-spin .75s linear infinite}
 .auth-spinner[hidden],.logout-progress[hidden]{display:none}
 #bLogin:disabled{opacity:1;cursor:progress}
@@ -274,7 +312,7 @@ const TT = ['Đang sinh hoạt','Tạm nghỉ','Nghỉ hẳn'];
 const ACT = 'Đang sinh hoạt';
 const AVC = { 'Oanh Vũ':'ov', 'Thiếu':'th', 'Thanh':'tn', 'Huynh Trưởng':'ht' };
 const NAV_PUB = [['home','home','Trang chủ'],['doan','users','Đoàn sinh']];
-const NAV_ADM = [['dash','dash','Tổng quan'],['dd','check','Điểm danh'],['tv','users','Thành viên'],['bc','chart','Báo cáo'],['lich','cal','Lịch & TB']];
+const NAV_ADM = [['dash','dash','Tổng quan'],['dd','check','Điểm danh'],['tv','users','Thành viên'],['bc','chart','Báo cáo'],['lich','cal','Lịch & TB'],['dean','cal','Đề án']];
 const S = { pub:null, adm:null, token:null, name:'', tab:'home', vf:{}, doanNg:'', doanQ:'',
   ddNg:'Oanh Vũ', ddGender:'', ddDate:null, ddKey:'', ddMap:{}, ddSaving:null, tvQ:'', tvNg:'', tvGender:'', tvTT:ACT, bcSeg:'ky', pk:'thang', pv:'', kyQ:'', ktNg:'', ktN:3, askQ:'', stLogs:{} };
 
@@ -312,7 +350,14 @@ function store(k, v){
     return true;
   } catch(e){ return v === undefined ? null : false; }
 }
-function modal(h){ $('#mb').innerHTML = '<div class="grab"></div>' + h; $('#modal').hidden = false; $('#mb').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function modal(h, variant = ''){
+  const sheet = $('#mb');
+  sheet.dataset.variant = variant;
+  sheet.innerHTML = '<div class="grab"></div>' + h;
+  $('#modal').hidden = false;
+  sheet.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
 function closeModal(){ $('#modal').hidden = true; $('#mb').innerHTML = ''; document.body.style.overflow = ''; }
 function delta(now, prev, unit=''){
   if (now == null || prev == null) return '';
@@ -457,7 +502,7 @@ function render(){
   $('#bnav').innerHTML = nav.map(([k,ic,l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${I(ic,22)}${l}</button>`).join('');
   $('#snav').innerHTML = (S.adm ? [...NAV_ADM, ['cai','gear','Thiết lập']] : NAV_PUB).map(([k,ic,l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${I(ic)}${l}</button>`).join('');
   window.scrollTo(0, 0);
-  const V = S.adm ? { dash:vDash, dd:vDD, tv:vTV, bc:vBC, lich:vLich, cai:vCai } : { home:vHome, doan:vDoan };
+  const V = S.adm ? { dash:vDash, dd:vDD, tv:vTV, bc:vBC, lich:vLich, dean:vPlan, cai:vCai } : { home:vHome, doan:vDoan };
   (V[S.tab] || Object.values(V)[0])();
 }
 function openLogin(){
@@ -929,6 +974,136 @@ async function saveTV(id){
     if (S.pendingPhoto){ b.textContent = 'Đang tải ảnh…'; try { const ph = await acall('uploadPhoto', r.member.ID, S.pendingPhoto); A.members.find(x => x.ID === r.member.ID).Anh = ph.Anh; } catch(e2){ toast('Lưu hồ sơ xong nhưng chưa tải được ảnh: ' + e2.message); } S.pendingPhoto = null; }
     toast('Đã lưu ' + r.member.HoTen); render(); openTV(r.member.ID);
   } catch(e){ toast(e.message); b.disabled = false; b.textContent = 'Lưu'; }
+}
+
+/* =================== ADMIN: ĐỀ ÁN =================== */
+function planLunarDate(date){
+  const year = date.getFullYear(), tz = 7, synodic = 29.530588853;
+  const day = jdFromDate(date.getDate(), date.getMonth() + 1, year);
+  const k = Math.floor((day - 2415021.076998695) / synodic);
+  const next = gNM(k + 1, tz), start = next <= day ? next : gNM(k, tz);
+  const anchor = gM11(year, tz);
+  const first = start < anchor ? gM11(year - 1, tz) : anchor;
+  const last = start < anchor ? anchor : gM11(year + 1, tz);
+  const offset = Math.round((start - first) / synodic);
+  const leap = last - first > 365 ? gLO(first, tz) : Infinity;
+  const month = (offset + (offset >= leap ? 9 : 10)) % 12 + 1;
+  return `${p2(day - start + 1)}/${p2(month)}${offset === leap ? ' nhuận' : ''}`;
+}
+
+const PLAN_TYPES = { event:'Phật sự', other:'Phật sự khác', study:'Chương trình tu học theo bậc', free:'Chương trình tu học tự nhập' };
+const planLevelName = level => level.replace(/^(Oanh Vũ|Thiếu|Thanh|Huynh trưởng) · /, '');
+
+async function vPlan(){
+  const A = S.adm;
+  if (!A) return;
+  if (!A.plans){
+    $('#app').innerHTML = '<div class="h1">Đề án</div><p class="lead" role="status">Đang tải đề án…</p>';
+    try {
+      const rows = await acall('getPlans');
+      if (S.adm !== A || S.tab !== 'dean') return;
+      A.plans = {};
+      rows.forEach(({ year, key, value }) => { (A.plans[year] ||= {})[key] = value; });
+    } catch(e){
+      if (S.adm === A && S.tab === 'dean') $('#app').innerHTML =
+        `<div class="h1">Đề án</div><p role="alert">${esc(e.message)}</p><button class="btn sec" data-a="planRetry">Tải lại</button>`;
+      return;
+    }
+  }
+  const years = Object.keys(A.plans).sort((a,b) => b - a);
+  const year = years.includes(String(A.planYear)) ? +A.planYear : +years[0];
+  A.planYear = year;
+  const plan = A.plans[year];
+  const previousScroll = $('#planScroll')?.scrollLeft || 0;
+  $('#app').innerHTML = `<div class="plan-head"><div class="h1">Đề án</div>
+    <div class="plan-head" style="margin-bottom:0">${plan ? `<select id="planYear" aria-label="Năm đề án">${years.map(y => `<option ${+y === year ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}
+    <button class="btn" data-a="planNew">${I('plus',18)} Tạo đề án</button></div></div>
+    ${plan ? `<p class="lead" id="planHelp">Lịch Chủ nhật theo tháng. Ngày âm ở bên trái, ngày dương ở bên phải.</p>
+    <div class="plan-scroll" id="planScroll" tabindex="0" role="region" aria-label="Bảng đề án ${year}">
+    <table class="plan-table" aria-describedby="planHelp"><thead><tr><th scope="col">Tháng</th>${Array.from({length:5}, (_,i) => `<th scope="col">Tuần ${i + 1}</th>`).join('')}<th scope="col">Ghi chú</th></tr></thead>
+    <tbody>${Array.from({length:12}, (_, month) => {
+      const first = new Date(year, month, 1), sunday = 1 + (7 - first.getDay()) % 7;
+      const cells = Array.from({length:5}, (_,i) => {
+        const date = new Date(year, month, sunday + i * 7);
+        if (date.getMonth() !== month) return '<td class="plan-empty"></td>';
+        const key = iso(date), entries = plan[key] || [];
+        const content = entries.map(({ type, level, text }) =>
+          `<span class="${esc(type)}">${type === 'study' ? `<b>${esc(planLevelName(level))}</b> · ` : ''}${esc(text)}</span>`).join('');
+        const lunar = planLunarDate(date);
+        return `<td><div class="plan-day"><span aria-label="Âm lịch ${lunar}">${lunar}</span><time datetime="${key}">${fdm(date)}</time></div>
+          <button class="plan-content" data-a="planEdit" data-v="${key}" aria-label="Sửa nội dung Chủ nhật ${fd(date)}">${content || '<span class="mu">+ Thêm nội dung</span>'}</button></td>`;
+      }).join('');
+      const note = 'note-' + p2(month + 1);
+      return `<tr><th scope="row">Tháng ${p2(month + 1)}</th>${cells}<td><button class="plan-content" data-a="planEdit" data-v="${note}" aria-label="Sửa ghi chú tháng ${month + 1}">${esc(plan[note] || '') || '<span class="mu">+ Ghi chú</span>'}</button></td></tr>`;
+    }).join('')}</tbody></table></div>` : '<div class="card empty">Chưa có đề án. Chọn Tạo đề án để lập lịch cho một năm.</div>'}`;
+  if (plan) $('#planScroll').scrollLeft = previousScroll;
+}
+
+function openPlanYear(){
+  const year = today().getFullYear();
+  modal(`<header class="plan-modal-title"><h2>Tạo đề án</h2></header><label class="f" for="newPlanYear">Năm</label>
+    <input id="newPlanYear" type="number" min="1900" max="2099" step="1" value="${year}" required>
+    <div class="acts plan-modal-actions"><button class="btn sec" data-a="close">Hủy</button><button id="planSave" class="btn" data-a="planCreate">Tạo đề án</button></div>`, 'plan-compact');
+  $('#newPlanYear').select();
+}
+
+async function createPlanFromForm(){
+  const input = $('#newPlanYear'), button = $('#planSave'), A = S.adm;
+  if (!input.reportValidity()) return;
+  button.disabled = true;
+  try {
+    const { year, plan } = await acall('createPlan', input.valueAsNumber);
+    if (S.adm !== A) return;
+    A.plans[year] = plan;
+    A.planYear = year;
+    if (button.isConnected) closeModal();
+    if (S.tab === 'dean') vPlan();
+  } catch(e){ if (S.adm === A) toast(e.message); }
+  finally { button.disabled = false; }
+}
+
+function planEntry({ type = 'event', level = '', text = '' } = {}){
+  const st = S.adm.settings;
+  const levels = new Set([...L(st.BAC_OANHVU), ...L(st.BAC_THIEU), ...L(st.BAC_THANH)]);
+  const selected = planLevelName(level);
+  const options = [...levels].map(name => `<option value="${esc(name)}" ${name === selected ? 'selected' : ''}>${esc(name)}</option>`).join('');
+  return `<fieldset class="plan-entry" aria-label="Mục nội dung">
+    <div class="plan-entry-head">
+      <label class="f">Loại nội dung<select class="plan-type">${Object.entries(PLAN_TYPES).map(([key, label]) => `<option value="${key}" ${key === type ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+      <div class="plan-level" ${type !== 'study' ? 'hidden' : ''}><label class="f">Bậc học<select><option value="">Chọn bậc học</option>${options}</select></label></div>
+      <button class="btn red sm" data-a="planRemove">Bỏ mục này</button>
+    </div>
+    <textarea aria-label="Nội dung" maxlength="2000" placeholder="Nhập nội dung…">${esc(text)}</textarea></fieldset>`;
+}
+
+function openPlanCell(key){
+  const value = S.adm.plans[S.adm.planYear][key];
+  const note = key.startsWith('note-');
+  modal(`<header class="plan-modal-title"><h2>${note ? `Ghi chú tháng ${key.slice(5)}` : `Nội dung Chủ nhật ${fd(pd(key))}`}</h2></header>
+    ${note ? `<label class="f" for="planNote">Ghi chú</label><textarea id="planNote" maxlength="2000">${esc(value || '')}</textarea>` :
+      `<div id="planEntries">${(value?.length ? value : [{}]).map(planEntry).join('')}</div><button class="btn sec sm" data-a="planAdd">+ Thêm mục</button>`}
+    <div class="acts plan-modal-actions"><button class="btn sec" data-a="close">Hủy</button><button id="planSave" class="btn" data-a="planSaveCell" data-v="${key}">Lưu</button></div>`, note ? 'plan-compact' : 'plan-editor');
+}
+
+async function savePlanFromForm(key){
+  const A = S.adm, year = A.planYear, button = $('#planSave');
+  const note = $('#planNote');
+  const value = note ? note.value.trim() : [...$('#planEntries').querySelectorAll('.plan-entry')].map(entry => ({
+    type: entry.querySelector('.plan-type').value,
+    level: entry.querySelector('.plan-type').value === 'study' ? entry.querySelector('.plan-level select').value : '',
+    text: entry.querySelector('textarea').value.trim()
+  })).filter(item => item.text);
+  if (!note && value.some(item => item.type === 'study' && !item.level)){ toast('Chọn bậc học cho chương trình tu học.'); return; }
+  button.disabled = true;
+  try {
+    await acall('savePlanCell', year, key, value);
+    if (S.adm !== A) return;
+    A.plans[year][key] = value;
+    if (button.isConnected) closeModal();
+    if (S.tab === 'dean') vPlan();
+    toast('Đã lưu đề án');
+  } catch(e){ if (S.adm === A) toast(e.message); }
+  finally { button.disabled = false; }
 }
 
 /* =================== ADMIN: BÁO CÁO =================== */
@@ -1455,6 +1630,10 @@ document.addEventListener('click', e => {
     ktLast: () => { const d = today(), q = Math.floor(d.getMonth() / 3); S.tab = 'bc'; S.bcSeg = 'kt'; S.pk = 'quy'; S.pv = q === 0 ? (d.getFullYear() - 1) + '-4' : d.getFullYear() + '-' + q; render(); },
     newTB: () => openTB(null), editTB: () => openTB(id), saveTB: () => saveItem('TB', id), delTB: () => delItem('TB', id),
     newLe: () => openLe(null), editLe: () => openLe(id), saveLe: () => saveItem('LE', id), delLe: () => delItem('LE', id),
+    planRetry: vPlan, planNew: openPlanYear, planCreate: createPlanFromForm,
+    planEdit: () => openPlanCell(v), planSaveCell: () => savePlanFromForm(v),
+    planAdd: () => $('#planEntries').insertAdjacentHTML('beforeend', planEntry()),
+    planRemove: () => el.closest('.plan-entry').remove(),
     saveCai
   }[el.dataset.a] || (() => {}))();
 });
@@ -1474,6 +1653,8 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'planYear'){ S.adm.planYear = +t.value; vPlan(); }
+  if (t.classList.contains('plan-type')) t.closest('.plan-entry').querySelector('.plan-level').hidden = t.value !== 'study';
   if (t.dataset.contactPhone){
     const phone = document.getElementById(t.dataset.contactPhone);
     phone.value = t.selectedOptions[0]?.dataset.phone || '';
@@ -1489,6 +1670,7 @@ document.addEventListener('change', e => {
 
 /* =================== DỮ LIỆU DEMO (chỉ dùng khi API_URL trống) =================== */
 const DEMO = API_URL ? null : (function(){
+  const plans = {};
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
   const T = today(), ago = n => { const d = new Date(T); d.setDate(d.getDate() - n); return d; }, stamp = d => iso(d) + ' 09:00';
   const HO = ['Nguyễn','Trần','Lê','Phạm','Hoàng','Võ','Đặng','Bùi','Đỗ','Huỳnh','Phan','Ngô','Dương','Lý'];
@@ -1569,6 +1751,9 @@ const DEMO = API_URL ? null : (function(){
     },
     login(pin){ if (String(pin).trim() !== '1234') throw new Error('Mã PIN không đúng. (Demo: 1234)'); return { token:'demo', name:'Gia Trưởng' }; },
     getAdminData(){ return { name:'Gia Trưởng', settings, members, diemDanh, lichSu, thongBao, le, quySinhNhat: Math.ceil((T.getMonth()+1) / 3) }; },
+    getPlans(){ return Object.entries(plans).flatMap(([year, plan]) => Object.entries(plan).map(([key, value]) => ({ year:+year, key, value }))); },
+    createPlan(_, year){ return { year, plan: plans[year] ||= { year:true } }; },
+    savePlanCell(_, year, key, value){ plans[year][key] = value; return { year, key, value }; },
     saveMember(_, m){
       const logs = [], old = members.find(x => x.ID === m.ID), log = (Loai, ChiTiet) => { const l = { ThoiGian: now(), ID: m.ID, HoTen: m.HoTen, Loai, ChiTiet, NguoiSua: 'Gia Trưởng' }; lichSu.push(l); logs.push(l); };
       m.TrangThai = m.TrangThai || ACT;

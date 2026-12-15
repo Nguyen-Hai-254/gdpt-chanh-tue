@@ -11,7 +11,7 @@
  *   6) PIN mặc định 1234 – đổi ngay trong tab Admin của Sheet
  *****************************************************************/
 
-const SH = { CAIDAT:'CaiDat', ADMIN:'Admin', TV:'ThanhVien', DD:'DiemDanh', LE:'LichLe', TB:'ThongBao', LS:'LichSu' };
+const SH = { CAIDAT:'CaiDat', ADMIN:'Admin', TV:'ThanhVien', DD:'DiemDanh', LE:'LichLe', TB:'ThongBao', LS:'LichSu', DA:'DeAn' };
 
 const HEAD = {
   CaiDat:   ['Khoa','GiaTri','GhiChu'],
@@ -20,7 +20,8 @@ const HEAD = {
   DiemDanh: ['Ngay','Nganh','CoMat','SoCoMat','SiSo','NguoiDiemDanh','CoPhep'],
   LichLe:   ['ID','TenLe','Ngay','Thang','AmLich','GhiChu'],
   ThongBao: ['ID','Ngay','NoiDung','HienThi','NguoiDang'],
-  LichSu:   ['ThoiGian','ID','HoTen','Loai','ChiTiet','NguoiSua']
+  LichSu:   ['ThoiGian','ID','HoTen','Loai','ChiTiet','NguoiSua'],
+  DeAn:     ['Nam','Muc','NoiDung']
 };
 
 const DS_NGANH = ['Oanh Vũ','Thiếu','Thanh'];
@@ -169,7 +170,8 @@ function logout(token){
 
 /* ------------------------- API ------------------------- */
 const API = { getPublicData, getMemberHistory, login, logout, getAdminData, saveMember, saveAttendance, saveFilteredAttendance,
-              saveNotice, deleteNotice, saveEvent, deleteEvent, saveSettings, uploadPhoto, removePhoto };
+              saveNotice, deleteNotice, saveEvent, deleteEvent, saveSettings, uploadPhoto, removePhoto,
+              getPlans, createPlan, savePlanCell };
 
 function doPost(e){
   let out;
@@ -361,6 +363,54 @@ function writeAttendance_(token, ngay, nganh, ids, phep, scope){
     if (ex) update_(SH.DD, ex._row, toRow_(SH.DD, rec)); else append_(SH.DD, toRow_(SH.DD, rec));
     SpreadsheetApp.flush();
     return rec;
+  });
+}
+
+function getPlans(token){
+  auth_(token);
+  return sh_(SH.DA) ? rows_(SH.DA).map(r => ({ year: +r.Nam, key: r.Muc, value: JSON.parse(r.NoiDung) })) : [];
+}
+
+function createPlan(token, year){
+  auth_(token);
+  if (!Number.isInteger(year) || year < 1900 || year > 2099) throw new Error('Chọn năm từ 1900 đến 2099.');
+  return withLock_(() => {
+    if (!sh_(SH.DA)){
+      const sheet = SpreadsheetApp.getActive().insertSheet(SH.DA);
+      sheet.getRange(1, 1, 1, HEAD.DeAn.length).setValues([HEAD.DeAn]).setFontWeight('bold');
+      sheet.setFrozenRows(1);
+    }
+    const records = rows_(SH.DA).filter(r => +r.Nam === year);
+    if (!records.some(r => r.Muc === 'year')){
+      append_(SH.DA, [String(year), 'year', 'true']);
+      SpreadsheetApp.flush();
+    }
+    return { year, plan: { year:true, ...Object.fromEntries(records.map(r => [r.Muc, JSON.parse(r.NoiDung)])) } };
+  });
+}
+
+function savePlanCell(token, year, key, value){
+  auth_(token);
+  const note = typeof key === 'string' && /^note-(0[1-9]|1[0-2])$/.test(key);
+  const date = typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) ? new Date(key + 'T00:00:00Z') : null;
+  if (!note && (!date || date.getUTCFullYear() !== year || date.getUTCDay() !== 0 || date.toISOString().slice(0, 10) !== key)){
+    throw new Error('Tuần sinh hoạt không hợp lệ.');
+  }
+  if (note ? typeof value !== 'string' || value.length > 2000 : !Array.isArray(value) || value.some(item =>
+    !item || !['event','other','study','free'].includes(item.type) || typeof item.text !== 'string' ||
+    !item.text.trim() || typeof item.level !== 'string' || (item.type === 'study' && !item.level))){
+    throw new Error('Nội dung đề án không hợp lệ.');
+  }
+  const json = JSON.stringify(value);
+  if (json.length > 40000) throw new Error('Nội dung ô quá dài.');
+  return withLock_(() => {
+    const records = sh_(SH.DA) ? rows_(SH.DA) : [];
+    if (!records.some(r => +r.Nam === year && r.Muc === 'year')) throw new Error('Đề án chưa được tạo.');
+    const existing = records.find(r => +r.Nam === year && r.Muc === key);
+    const row = [String(year), key, json];
+    if (existing) update_(SH.DA, existing._row, row); else append_(SH.DA, row);
+    SpreadsheetApp.flush();
+    return { year, key, value };
   });
 }
 
