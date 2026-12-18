@@ -733,71 +733,472 @@
       .plan-content .other {
         color: var(--blue);
       }
-      .study-levels {
+      .study-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .study-head-acts {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .study-head-acts select {
+        width: auto;
+        min-height: 40px;
+        padding: 0 32px 0 12px;
+        border-radius: 12px;
+        font-weight: 600;
+        background-color: #fff;
+      }
+      .study-levels {
+        margin-bottom: 14px;
+        padding: 2px 2px 4px;
       }
       .study-levels button {
         max-width: 100%;
-        overflow-wrap: anywhere;
+        white-space: nowrap;
+        padding: 8px 13px;
+        box-shadow: 0 1px 2px rgba(10, 40, 24, 0.04);
+      }
+      .study-lvl-cnt {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        background: var(--bg);
+        color: var(--mu);
+      }
+      .study-levels button.on .study-lvl-cnt {
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+      }
+      .study-summary {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 16px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 2px rgba(10, 40, 24, 0.04);
+      }
+      .study-summary-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+      .study-summary-top strong {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--pd);
+      }
+      .study-summary-top span {
+        font-size: 12.5px;
+        color: var(--mu);
+        font-weight: 600;
+      }
+      .study-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--bg);
+        overflow: hidden;
+        display: flex;
+        margin-bottom: 12px;
+      }
+      .study-bar i {
+        display: block;
+        height: 100%;
+        transition: width 0.25s ease;
+      }
+      .study-bar i.is-done {
+        background: var(--p2);
+      }
+      .study-bar i.is-partial {
+        background: var(--gold);
+      }
+      .study-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      @media (min-width: 760px) {
+        .study-levels {
+          flex-wrap: wrap;
+        }
+        .study-stats {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .study-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        background: var(--pll);
+        border: 1px solid var(--bd);
+        font-size: 12.5px;
+        color: var(--mu);
+        font-weight: 500;
+      }
+      .study-stat b {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--tx);
+      }
+      .study-stat.is-done b {
+        color: var(--p);
+      }
+      .study-stat.is-partial b {
+        color: var(--amb);
+      }
+      .study-stat.is-planned b {
+        color: var(--blue);
+      }
+      .study-stat.is-pending b {
+        color: var(--red);
+      }
+      .study-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .study-count {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--mu);
+      }
+      .study-count b {
+        color: var(--tx);
+      }
+      .study-scroll {
+        box-shadow: 0 1px 2px rgba(10, 40, 24, 0.04);
       }
       .study-table {
-        min-width: 1120px;
+        width: 100%;
+        min-width: 1040px;
+        border-collapse: separate;
+        border-spacing: 0;
       }
       .study-table :is(th, td) {
         text-align: left;
-        padding: 12px 10px;
+        padding: 13px 12px;
+        border-bottom: 1px solid var(--bd);
+        vertical-align: middle;
       }
-      .study-table th {
+      .study-table thead th {
         background: var(--pll);
+        color: var(--pd);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
         white-space: nowrap;
+        border-bottom: 1px solid var(--bd);
+      }
+      .study-table tbody tr:last-child td {
+        border-bottom: 0;
       }
       .study-table td {
         white-space: nowrap;
+        font-size: 13.5px;
       }
-      .study-table td:is(:nth-child(2), :nth-child(8)) {
-        min-width: 160px;
+      .study-table td:is(.study-cell-title, .study-cell-notes) {
+        min-width: 170px;
         max-width: 300px;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
       .study-table tbody tr:hover {
-        background: var(--pll);
+        background: #f8fbf8;
+      }
+      .study-stt {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 26px;
+        height: 26px;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--mu);
+        font-size: 12px;
+        font-weight: 700;
       }
       .study-title {
         font-weight: 700;
         color: var(--pd);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .study-category {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        font-weight: 600;
+        padding: 4px 10px;
+        font-size: 12px;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+      .study-progress {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+        background: var(--bg);
+        color: var(--mu);
+        white-space: nowrap;
+      }
+      .study-progress::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        flex: none;
+      }
+      .study-progress.is-done {
+        background: var(--pl);
+        color: var(--p);
+      }
+      .study-progress.is-partial {
+        background: var(--ambl);
+        color: var(--amb);
+      }
+      .study-progress.is-planned {
+        background: var(--bluel);
+        color: var(--blue);
+      }
+      .study-progress.is-pending {
+        background: var(--redl);
+        color: var(--red);
+      }
+      .study-cell-notes {
+        color: var(--mu);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .study-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
       .study-delete-tip {
-        width: min(280px, 90vw);
-        padding: 14px;
+        width: min(290px, 90vw);
+        padding: 16px;
         border: 1px solid var(--bd);
-        border-radius: 12px;
-        box-shadow: 0 5px 24px #12221930;
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(18, 34, 25, 0.18);
         color: var(--tx);
+        font-size: 14px;
+        line-height: 1.45;
         white-space: normal;
         overflow-wrap: anywhere;
+        background: #fff;
       }
-      @supports (position-area: top span-left) {
-        .study-delete-tip {
-          inset: auto;
-          position-area: top span-left;
-          position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-          justify-self: end;
-          margin: 8px 0;
+      .study-delete-tip::backdrop {
+        background: rgba(18, 34, 25, 0.25);
+      }
+      @media (min-width: 760px) {
+        @supports (position-area: top span-left) {
+          .study-delete-tip {
+            inset: auto;
+            position-area: top span-left;
+            position-try-fallbacks:
+              flip-block,
+              flip-inline,
+              flip-block flip-inline;
+            justify-self: end;
+            margin: 8px 0;
+          }
+          .study-delete-tip::backdrop {
+            background: transparent;
+          }
         }
       }
       .study-delete-tip footer {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
-        margin-top: 12px;
+        margin-top: 14px;
       }
-      .study-category {
-        display: inline-block;
-        border-radius: 8px;
-        font-weight: 600;
-        padding: 5px 9px;
-        font-size: 13px;
+      .study-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+        padding: 36px 20px;
+        color: var(--mu);
+      }
+      .study-empty .study-empty-ico {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        background: var(--pl);
+        color: var(--p);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .study-empty strong {
+        color: var(--tx);
+        font-size: 15px;
+      }
+      .study-empty p {
+        margin: 0;
+        font-size: 13.5px;
+        max-width: 300px;
+      }
+      @media (max-width: 759px) {
+        .study-head {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
+        }
+        .study-head-acts {
+          display: flex;
+          width: 100%;
+        }
+        .study-head-acts select {
+          flex: 0 0 auto;
+        }
+        .study-head-acts .btn {
+          flex: 1 1 auto;
+        }
+        .study-toolbar .btn {
+          padding: 9px 14px;
+          font-size: 13.5px;
+        }
+        .study-scroll {
+          overflow: visible;
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+          box-shadow: none;
+        }
+        .study-table,
+        .study-table tbody {
+          display: block;
+          min-width: 0;
+          width: 100%;
+        }
+        .study-table thead {
+          display: none;
+        }
+        .study-table tbody tr {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          gap: 10px 12px;
+          background: #fff;
+          border: 1px solid var(--bd);
+          border-radius: 16px;
+          padding: 14px;
+          margin-bottom: 12px;
+          box-shadow: 0 1px 3px rgba(10, 40, 24, 0.05);
+        }
+        .study-table tbody tr:hover {
+          background: #fff;
+        }
+        .study-table tbody tr:last-child {
+          margin-bottom: 0;
+        }
+        .study-table td {
+          display: block;
+          padding: 0;
+          border: 0;
+          white-space: normal;
+          min-width: 0 !important;
+          max-width: none !important;
+        }
+        .study-table td.study-cell-stt {
+          grid-column: 1;
+          align-self: start;
+        }
+        .study-table td.study-cell-title {
+          grid-column: 2;
+          align-self: center;
+          font-size: 15px;
+        }
+        .study-table td.study-cell-cat {
+          grid-column: 1 / -1;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          align-items: center;
+        }
+        .study-table td.study-cell-meta {
+          grid-column: 1 / -1;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 2px 0;
+          font-size: 13px;
+        }
+        .study-table td.study-cell-meta::before {
+          content: attr(data-label);
+          color: var(--mu);
+          font-size: 12.5px;
+          font-weight: 500;
+          flex: none;
+        }
+        .study-table td.study-cell-notes {
+          grid-column: 1 / -1;
+          background: var(--pll);
+          border: 1px solid var(--bd);
+          border-radius: 10px;
+          padding: 8px 10px;
+          font-size: 13px;
+          color: var(--tx);
+        }
+        .study-table td.study-cell-notes::before {
+          content: attr(data-label);
+          display: block;
+          color: var(--mu);
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
+          margin-bottom: 2px;
+        }
+        .study-table td.study-cell-notes:empty {
+          display: none;
+        }
+        .study-table td.study-cell-actions {
+          grid-column: 1 / -1;
+          padding-top: 10px;
+          margin-top: 2px;
+          border-top: 1px solid var(--bd);
+        }
+        .study-table .study-actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          width: 100%;
+        }
+        .study-table .study-actions .btn {
+          min-height: 38px;
+        }
       }
       .study-fields label.f {
         margin: 0;
@@ -3308,6 +3709,14 @@
         "Hoàn tất 1 phần",
         "Chưa dạy",
       ];
+      const STUDY_PROGRESS_CLASS = {
+        "Hoàn tất": "is-done",
+        "Hoàn tất 1 phần": "is-partial",
+        "Dự kiến": "is-planned",
+        "Chưa dạy": "is-pending",
+      };
+      const studyProgressTag = (progress) =>
+        `<span class="study-progress ${STUDY_PROGRESS_CLASS[progress] || ""}">${esc(progress || "Chưa rõ")}</span>`;
       const teacherName = (m) =>
         (m.GioiTinh === "Nữ" ? "Chị " : "Anh ") + (m.PhapDanh || m.HoTen);
 
@@ -3322,8 +3731,8 @@
         const levels = A.studyPlans.filter((p) => p.year === A.studyYear);
         const plan = levels.find((p) => p.id === A.studyId) || levels[0];
         A.studyId = plan?.id;
-        const head = `<div class="plan-head"><div class="h1">Đề án tu học</div>
-    <div class="plan-head" style="margin:0">${
+        const head = `<div class="study-head"><div class="h1">Đề án tu học</div>
+    <div class="study-head-acts">${
       plan
         ? `<select id="studyYear" aria-label="Năm tu học">${years
             .map(
@@ -3335,17 +3744,63 @@
     }
     <button class="btn ${plan ? "sm ghost" : ""}" data-a="studyNew">${I("plus", 16)} Tạo đề án tu học</button></div></div>`;
         if (!plan)
-          return head + '<div class="card empty">Chưa có đề án tu học.</div>';
+          return (
+            head +
+            `<div class="card study-empty">
+              <div class="study-empty-ico">${I("flower", 24)}</div>
+              <strong>Chưa có đề án tu học</strong>
+              <p>Tạo đề án theo năm và bậc để theo dõi lịch trình các bài học.</p>
+              <button class="btn" data-a="studyNew">${I("plus", 18)} Tạo đề án tu học</button>
+            </div>`
+          );
+        const lessons = plan.lessons;
+        const total = lessons.length;
+        const counts = {
+          "Hoàn tất": 0,
+          "Hoàn tất 1 phần": 0,
+          "Dự kiến": 0,
+          "Chưa dạy": 0,
+        };
+        lessons.forEach((l) => {
+          if (counts[l.progress] !== undefined) counts[l.progress]++;
+        });
+        const donePct = total
+          ? Math.round((counts["Hoàn tất"] / total) * 100)
+          : 0;
+        const partialPct = total
+          ? Math.round((counts["Hoàn tất 1 phần"] / total) * 100)
+          : 0;
+        const summary = total
+          ? `<div class="study-summary" aria-label="Tổng quan tiến độ">
+              <div class="study-summary-top">
+                <strong>Tiến độ · ${esc(plan.level)} (${plan.year})</strong>
+                <span>${counts["Hoàn tất"]}/${total} hoàn tất (${donePct}%)</span>
+              </div>
+              <div class="study-bar" role="progressbar" aria-valuenow="${donePct}" aria-valuemin="0" aria-valuemax="100" aria-label="Tỷ lệ hoàn tất">
+                <i class="is-done" style="width:${donePct}%"></i>
+                <i class="is-partial" style="width:${partialPct}%"></i>
+              </div>
+              <div class="study-stats">
+                <div class="study-stat is-done"><span>Hoàn tất</span><b>${counts["Hoàn tất"]}</b></div>
+                <div class="study-stat is-partial"><span>1 phần</span><b>${counts["Hoàn tất 1 phần"]}</b></div>
+                <div class="study-stat is-planned"><span>Dự kiến</span><b>${counts["Dự kiến"]}</b></div>
+                <div class="study-stat is-pending"><span>Chưa dạy</span><b>${counts["Chưa dạy"]}</b></div>
+              </div>
+            </div>`
+          : "";
         return (
           head +
           `<div class="seg study-levels" aria-label="Bậc tu học">${levels
             .map(
               (p) =>
-                `<button data-a="studyLevel" data-id="${esc(p.id)}" class="${p === plan ? "on" : ""}" aria-pressed="${p === plan}">${esc(p.level)}</button>`,
+                `<button data-a="studyLevel" data-id="${esc(p.id)}" class="${p === plan ? "on" : ""}" aria-pressed="${p === plan}">${esc(p.level)}<span class="study-lvl-cnt">${p.lessons.length}</span></button>`,
             )
             .join("")}</div>
-    <div class="plan-head"><span class="mu">${plan.lessons.length} bài học</span><button class="btn" data-a="studyEdit">${I("plus", 20)} Thêm bài</button></div>
-    <div class="plan-scroll" id="studyScroll" tabindex="0" role="region" aria-label="${esc(plan.level)} · ${plan.year}">
+    ${summary}
+    <div class="study-toolbar"><span class="study-count"><b>${total}</b> bài học</span><button class="btn" data-a="studyEdit">${I("plus", 18)} Thêm bài</button></div>
+    ${
+      total
+        ? `<div class="plan-scroll study-scroll" id="studyScroll" tabindex="0" role="region" aria-label="${esc(plan.level)} · ${plan.year}">
     <table class="study-table"><thead><tr>${[
       "STT",
       "Tên bài",
@@ -3359,27 +3814,39 @@
     ]
       .map((label) => `<th scope="col">${label}</th>`)
       .join("")}</tr></thead>
-    <tbody>${
-      plan.lessons
-        .map(
-          (item, i) => `<tr><td>${i + 1}</td>
-      <td class="study-title">${esc(item.title)}</td>
-      <td><span class="study-category" style="${STUDY_COLORS[item.category]}">${esc(item.category)}</span></td>
-      <td>${esc(item.teacher || "—")}</td><td>${fd(pd(item.planned)) || "—"}</td><td>${fd(pd(item.completed)) || "—"}</td>
-      <td>${esc(item.progress)}</td><td>${esc(item.notes)}</td>
-      <td><button class="btn sm sec" data-a="studyEdit" data-id="${esc(item.id)}">Chỉnh sửa</button>
-      <button class="btn sm red" popovertarget="deleteLesson-${i}" aria-haspopup="dialog">Xóa</button>
-      <div class="study-delete-tip" popover id="deleteLesson-${i}" role="dialog" aria-labelledby="deleteQuestion-${i}">
-        <div id="deleteQuestion-${i}">Xóa bài <b>“${esc(item.title)}”</b> khỏi bậc ${esc(plan.level)} năm ${plan.year}?</div>
-        <footer>
-          <button class="btn sm ghost" popovertarget="deleteLesson-${i}" popovertargetaction="hide" autofocus>Hủy</button>
-          <button class="btn sm red" data-a="studyDelete" data-id="${esc(item.id)}">Xóa bài</button>
-        </footer>
-      </div></td></tr>`,
-        )
-        .join("") ||
-      '<tr><td colspan="9" class="empty">Chưa có bài học.</td></tr>'
-    }</tbody></table></div>`
+    <tbody>${lessons
+      .map(
+        (item, i) => `<tr>
+      <td class="study-cell-stt"><span class="study-stt">${i + 1}</span></td>
+      <td class="study-cell-title study-title">${esc(item.title)}</td>
+      <td class="study-cell-cat"><span class="study-category" style="${STUDY_COLORS[item.category]}">${esc(item.category)}</span></td>
+      <td class="study-cell-meta" data-label="Người hướng dẫn">${esc(item.teacher || "—")}</td>
+      <td class="study-cell-meta" data-label="Ngày dự kiến">${fd(pd(item.planned)) || "—"}</td>
+      <td class="study-cell-meta" data-label="Ngày hoàn tất">${fd(pd(item.completed)) || "—"}</td>
+      <td class="study-cell-meta" data-label="Tiến độ">${studyProgressTag(item.progress)}</td>
+      <td class="study-cell-notes" data-label="Ghi chú">${esc(item.notes)}</td>
+      <td class="study-cell-actions">
+        <div class="study-actions">
+          <button class="btn sm sec" data-a="studyEdit" data-id="${esc(item.id)}">Chỉnh sửa</button>
+          <button class="btn sm red" popovertarget="deleteLesson-${i}" aria-haspopup="dialog">Xóa</button>
+        </div>
+        <div class="study-delete-tip" popover id="deleteLesson-${i}" role="dialog" aria-labelledby="deleteQuestion-${i}">
+          <div id="deleteQuestion-${i}">Xóa bài <b>“${esc(item.title)}”</b> khỏi bậc ${esc(plan.level)} năm ${plan.year}?</div>
+          <footer>
+            <button class="btn sm ghost" popovertarget="deleteLesson-${i}" popovertargetaction="hide" autofocus>Hủy</button>
+            <button class="btn sm red" data-a="studyDelete" data-id="${esc(item.id)}">Xóa bài</button>
+          </footer>
+        </div>
+      </td></tr>`,
+      )
+      .join("")}</tbody></table></div>`
+        : `<div class="card study-empty">
+            <div class="study-empty-ico">${I("cal", 22)}</div>
+            <strong>Chưa có bài học nào</strong>
+            <p>Bậc ${esc(plan.level)} năm ${plan.year} chưa có bài học. Chọn Thêm bài để bắt đầu.</p>
+            <button class="btn" data-a="studyEdit">${I("plus", 18)} Thêm bài</button>
+          </div>`
+    }`
         );
       }
 
@@ -4956,7 +5423,8 @@
         backdropClick = e.target === backdrop;
       });
       backdrop.addEventListener("pointerup", (e) => {
-        backdropClick &&= document.elementFromPoint(e.clientX, e.clientY) === backdrop;
+        backdropClick &&=
+          document.elementFromPoint(e.clientX, e.clientY) === backdrop;
       });
       document.addEventListener("click", (e) => {
         if ($("#bLogin")?.disabled || !$("#logoutProgress").hidden) return;
@@ -5747,7 +6215,9 @@
                 const plan = studyPlans.find((p) => p.id === planId);
                 const item = plan.lessons.find((l) => l.id === id);
                 if (item && item.revision !== revision)
-                  throw new Error("Bài học đã thay đổi. Vui lòng tải lại trang.");
+                  throw new Error(
+                    "Bài học đã thay đổi. Vui lòng tải lại trang.",
+                  );
                 plan.lessons = plan.lessons.filter((l) => l.id !== id);
                 return true;
               },
