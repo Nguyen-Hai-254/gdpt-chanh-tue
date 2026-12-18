@@ -710,7 +710,7 @@ function sessOf(m){
     .map(r => ({ Ngay: r.Ngay, tt: L(r.CoMat).includes(m.ID) ? 'co' : L(r.CoPhep).includes(m.ID) ? 'phep' : 'vang' }));
 }
 function absentees(n){
-  return S.adm.members.filter(m => m.TrangThai === ACT).map(m => {
+  return S.adm.members.filter(m => m.TrangThai === ACT && m.Nganh !== 'Huynh Trưởng').map(m => {
     const ses = sessOf(m); let k = 0, last = null;
     for (const s of ses){ if (s.tt === 'co'){ last = s.Ngay; break; } if (s.tt === 'vang') k++; }
     return { m, k, last };
