@@ -21,7 +21,8 @@ const HEAD = {
   LichLe:   ['ID','TenLe','Ngay','Thang','AmLich','GhiChu'],
   ThongBao: ['ID','Ngay','NoiDung','HienThi','NguoiDang'],
   LichSu:   ['ThoiGian','ID','HoTen','Loai','ChiTiet','NguoiSua'],
-  DeAn:     ['Nam','Muc','NoiDung']
+  DeAn:     ['Nam','Muc','NoiDung'],
+  TuHoc:    ['Nam','ID','DeAn','NoiDung']
 };
 
 const DS_NGANH = ['Oanh Vũ','Thiếu','Thanh'];
@@ -171,7 +172,7 @@ function logout(token){
 /* ------------------------- API ------------------------- */
 const API = { getPublicData, getMemberHistory, login, logout, getAdminData, saveMember, saveAttendance, saveFilteredAttendance,
               saveNotice, deleteNotice, saveEvent, deleteEvent, saveSettings, uploadPhoto, removePhoto,
-              getPlans, createPlan, savePlanCell };
+              getPlans, createPlan, savePlanCell, getStudyPlans, createStudyPlan, saveStudyLesson, deleteStudyLesson };
 
 function doPost(e){
   let out;
@@ -411,6 +412,95 @@ function savePlanCell(token, year, key, value){
     if (existing) update_(SH.DA, existing._row, row); else append_(SH.DA, row);
     SpreadsheetApp.flush();
     return { year, key, value };
+  });
+}
+
+// Dòng bậc học để trống DeAn. Mỗi bài có một dòng riêng, liên kết bằng ID bậc.
+function studyRows_(){
+  return sh_('TuHoc') ? rows_('TuHoc').filter(r => r.ID) : [];
+}
+
+function getStudyPlans(token){
+  auth_(token);
+  const rows = studyRows_(), plans = new Map();
+  for (const row of rows){
+    if (!row.DeAn) plans.set(row.ID, { id:row.ID, year:+row.Nam, level:JSON.parse(row.NoiDung), lessons:[] });
+  }
+  for (const row of rows){
+    if (row.DeAn) plans.get(row.DeAn).lessons.push(JSON.parse(row.NoiDung));
+  }
+  return Array.from(plans.values());
+}
+
+function createStudyPlan(token, year, level){
+  auth_(token);
+  if (!Number.isInteger(year) || year < 1900 || year > 2099) throw new Error('Chọn năm từ 1900 đến 2099.');
+  level = typeof level === 'string' ? level.trim().normalize('NFC').replace(/\s+/g, ' ') : '';
+  if (!level || level.length > 100) throw new Error('Nhập tên bậc từ 1 đến 100 ký tự.');
+  return withLock_(() => {
+    if (!sh_('TuHoc')){
+      const sheet = SpreadsheetApp.getActive().insertSheet('TuHoc');
+      sheet.getRange(1, 1, 1, HEAD.TuHoc.length).setValues([HEAD.TuHoc]).setFontWeight('bold');
+      sheet.setFrozenRows(1);
+    }
+    const exists = studyRows_().some(r => !r.DeAn && +r.Nam === year && JSON.parse(r.NoiDung).toLowerCase() === level.toLowerCase());
+    if (exists) throw new Error('Bậc này đã có đề án trong năm đã chọn.');
+    const id = Utilities.getUuid();
+    append_('TuHoc', [String(year), id, '', JSON.stringify(level)]);
+    SpreadsheetApp.flush();
+    return { id, year, level, lessons:[] };
+  });
+}
+
+function saveStudyLesson(token, planId, lesson){
+  auth_(token);
+  const { id, revision, title, category, teacherId, planned, completed, progress, notes } = lesson;
+  if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id) ||
+      typeof title !== 'string' || !title.trim() || title.length > 250 ||
+      typeof notes !== 'string' || notes.length > 2000 || typeof teacherId !== 'string' ||
+      !['Phật pháp','Hoạt động thanh niên','Văn nghệ','Hoạt động xã hội','Trò chơi','Khác'].includes(category) ||
+      !['Dự kiến','Hoàn tất','Hoàn tất 1 phần','Chưa dạy'].includes(progress)){
+    throw new Error('Thông tin bài học không hợp lệ.');
+  }
+  for (const date of [planned, completed]){
+    if (date === '') continue;
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0,10) !== date) throw new Error('Ngày không hợp lệ.');
+  }
+  return withLock_(() => {
+    const rows = studyRows_(), plan = rows.find(r => r.ID === planId && !r.DeAn);
+    if (!plan) throw new Error('Không tìm thấy đề án tu học.');
+    const existing = rows.find(r => r.ID === id);
+    if (existing && existing.DeAn !== planId) throw new Error('Bài học không thuộc đề án này.');
+    const old = existing ? JSON.parse(existing.NoiDung) : null;
+    if (revision !== (old ? old.revision : 0)) throw new Error('Bài học đã thay đổi. Vui lòng tải lại trang.');
+    // Giữ nguyên tên tại lúc phân công, kể cả khi hồ sơ đã đổi hoặc ngưng sinh hoạt.
+    let teacher = '';
+    if (teacherId && old && old.teacherId === teacherId) teacher = old.teacher;
+    else if (teacherId){
+      const m = rows_(SH.TV).find(r => r.ID === teacherId && r.Nganh === 'Huynh Trưởng' && r.TrangThai === ACTIVE);
+      if (!m) throw new Error('Huynh trưởng đã ngưng sinh hoạt hoặc không còn trong danh sách.');
+      teacher = (m.GioiTinh === 'Nữ' ? 'Chị ' : 'Anh ') + (m.PhapDanh || m.HoTen);
+    }
+    const saved = { id, revision:revision + 1, title:title.trim(), category, teacherId, teacher, planned, completed, progress, notes };
+    const row = [plan.Nam, id, planId, JSON.stringify(saved)];
+    if (existing) update_('TuHoc', existing._row, row);
+    else append_('TuHoc', row);
+    SpreadsheetApp.flush();
+    return saved;
+  });
+}
+
+function deleteStudyLesson(token, planId, id, revision){
+  auth_(token);
+  return withLock_(() => {
+    const row = studyRows_().find(r => r.ID === id);
+    if (!row) return true;
+    if (!row.DeAn || row.DeAn !== planId) throw new Error('Bài học không thuộc đề án này.');
+    if (JSON.parse(row.NoiDung).revision !== revision) throw new Error('Bài học đã thay đổi. Vui lòng tải lại trang.');
+    sh_('TuHoc').deleteRow(row._row);
+    SpreadsheetApp.flush();
+    return true;
   });
 }
 
