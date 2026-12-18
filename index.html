@@ -1746,6 +1746,23 @@
         opacity: 1;
         cursor: progress;
       }
+      .btn[aria-busy="true"] {
+        cursor: progress;
+        opacity: 0.92;
+      }
+      .loading-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 18px;
+        color: var(--mu);
+        font-weight: 600;
+      }
+      .loading-card .auth-spinner {
+        width: 18px;
+        height: 18px;
+        color: var(--p2);
+      }
       @keyframes auth-spin {
         to {
           transform: rotate(360deg);
@@ -1933,6 +1950,12 @@
         <span class="auth-spinner" aria-hidden="true"></span>Đang đăng xuất…
       </div>
     </div>
+    <div class="logout-progress" id="globalProgress" hidden>
+      <div class="card" role="status">
+        <span class="auth-spinner" aria-hidden="true"></span
+        ><span id="globalProgressText">Đang xử lý…</span>
+      </div>
+    </div>
     <div id="toast"></div>
 
     <script>
@@ -2043,6 +2066,28 @@
               "'": "&#39;",
             })[c],
         );
+      const loadingHtml = (text = "Đang tải…") =>
+        `<div class="card loading-card" role="status"><span class="auth-spinner" aria-hidden="true"></span><span>${esc(text)}</span></div>`;
+      function setBtnBusy(btn, text) {
+        if (!btn) return () => {};
+        const html = btn.innerHTML,
+          dis = btn.disabled;
+        btn.disabled = true;
+        btn.setAttribute("aria-busy", "true");
+        btn.innerHTML = `<span class="auth-spinner" aria-hidden="true"></span>${esc(text)}`;
+        return () => {
+          btn.disabled = dis;
+          btn.removeAttribute("aria-busy");
+          btn.innerHTML = html;
+        };
+      }
+      const showProgress = (text = "Đang xử lý…") => {
+        $("#globalProgressText").textContent = text;
+        $("#globalProgress").hidden = false;
+      };
+      const hideProgress = () => {
+        $("#globalProgress").hidden = true;
+      };
       const p2 = (n) => String(n).padStart(2, "0");
       const iso = (d) =>
         d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
@@ -2469,7 +2514,7 @@
         document
           .querySelectorAll(".logo")
           .forEach((e) => (e.innerHTML = LOTUS(38)));
-        $("#app").innerHTML = '<div class="card" role="status">Đang tải…</div>';
+        $("#app").innerHTML = loadingHtml("Đang tải dữ liệu…");
         S.token = store("gdpt_tk");
         try {
           S.pub = await call("getPublicData");
@@ -2844,15 +2889,13 @@
           .join("");
         if (code.length < 4)
           return ($("#perr").textContent = "Vui lòng nhập đủ 4 số.");
-        const b = $("#bPH");
-        b.disabled = true;
-        b.textContent = "Đang kiểm tra…";
+        const b = $("#bPH"),
+          restore = setBtnBusy(b, "Đang kiểm tra…");
         try {
           await loadPHist(id, code);
         } catch (e) {
           $("#perr").textContent = e.message;
-          b.disabled = false;
-          b.textContent = "Xem lịch sử";
+          restore();
         }
       }
       async function loadPHist(id, code) {
@@ -3297,11 +3340,16 @@
           p = statuses.filter((v) => v === "phep").length;
         $("#ddN").textContent = n;
         const b = $("#ddSave");
-        if (b)
-          b.textContent =
-            S.ddSaving === S.adm
-              ? "Đang lưu…"
-              : `Lưu điểm danh${S.ddGender ? " " + S.ddGender.toLowerCase() : ""} · ${n} có mặt${p ? " · " + p + " có phép" : ""}`;
+        if (b) {
+          if (S.ddSaving === S.adm) {
+            b.setAttribute("aria-busy", "true");
+            b.innerHTML =
+              '<span class="auth-spinner" aria-hidden="true"></span>Đang lưu…';
+          } else {
+            b.removeAttribute("aria-busy");
+            b.textContent = `Lưu điểm danh${S.ddGender ? " " + S.ddGender.toLowerCase() : ""} · ${n} có mặt${p ? " · " + p + " có phép" : ""}`;
+          }
+        }
       }
       async function ddSave() {
         const A = S.adm;
@@ -3511,6 +3559,7 @@
     <div class="acts"><button class="btn ghost" data-a="close">Hủy</button><button class="btn" id="bTV" data-a="saveTV" data-id="${esc(id || "")}">Lưu</button></div>`);
       }
       async function rmPhoto(id) {
+        showProgress("Đang xóa ảnh…");
         try {
           await acall("removePhoto", id);
           S.adm.members.find((x) => x.ID === id).Anh = "";
@@ -3518,6 +3567,8 @@
           openForm(id);
         } catch (e) {
           toast(e.message);
+        } finally {
+          hideProgress();
         }
       }
       async function saveTV(id) {
@@ -3545,9 +3596,8 @@
           GhiChu: g("GhiChu"),
         };
         if (!m.HoTen) return toast("Chưa nhập họ tên");
-        const b = $("#bTV");
-        b.disabled = true;
-        b.textContent = "Đang lưu…";
+        const b = $("#bTV"),
+          restore = setBtnBusy(b, "Đang lưu…");
         try {
           const r = await acall("saveMember", m),
             A = S.adm,
@@ -3556,7 +3606,7 @@
           A.lichSu.push(...r.logs);
           idxLogs();
           if (S.pendingPhoto) {
-            b.textContent = "Đang tải ảnh…";
+            setBtnBusy(b, "Đang tải ảnh…");
             try {
               const ph = await acall(
                 "uploadPhoto",
@@ -3574,8 +3624,7 @@
           openTV(r.member.ID);
         } catch (e) {
           toast(e.message);
-          b.disabled = false;
-          b.textContent = "Lưu";
+          restore();
         }
       }
 
@@ -3615,7 +3664,8 @@
     <button data-a="planTab" data-v="study" class="${study ? "on" : ""}" aria-pressed="${study}">Tu học</button></div>`;
         if (study ? !A.studyPlans : !A.plans) {
           $("#app").innerHTML =
-            tabs + '<p class="lead" role="status">Đang tải đề án…</p>';
+            tabs +
+            loadingHtml(study ? "Đang tải đề án tu học…" : "Đang tải đề án…");
           const requestId = (A.planRequest = Symbol());
           try {
             const rows = await acall(study ? "getStudyPlans" : "getPlans");
@@ -3753,7 +3803,14 @@
               <button class="btn" data-a="studyNew">${I("plus", 18)} Tạo đề án tu học</button>
             </div>`
           );
-        const lessons = plan.lessons;
+        const lessons = [...plan.lessons].sort((a, b) => {
+          const da = a.completed || "",
+            db = b.completed || "";
+          if (da && db) return da.localeCompare(db);
+          if (da) return -1;
+          if (db) return 1;
+          return 0;
+        });
         const total = lessons.length;
         const counts = {
           "Hoàn tất": 0,
@@ -3875,8 +3932,9 @@
         const plan = A.studyPlans.find((p) => p.id === A.studyId);
         const lesson = plan.lessons.find((item) => item.id === id);
         if (!lesson || button.disabled) return;
-        button.closest("[popover]").hidePopover();
+        button.closest("[popover]")?.hidePopover();
         button.disabled = true;
+        showProgress("Đang xóa…");
         try {
           await acall("deleteStudyLesson", plan.id, id, lesson.revision);
           plan.lessons = plan.lessons.filter((item) => item.id !== id);
@@ -3887,6 +3945,7 @@
           if (S.adm === A) toast(e.message);
         } finally {
           button.disabled = false;
+          hideProgress();
         }
       }
 
@@ -3946,7 +4005,10 @@
           button = form.querySelector('[type="submit"]');
         if (button.disabled) return;
         const data = Object.fromEntries(new FormData(form));
-        button.disabled = true;
+        const restore = setBtnBusy(
+          button,
+          form.id === "studyPlanForm" ? "Đang tạo…" : "Đang lưu…",
+        );
         try {
           if (form.id === "studyPlanForm") {
             const plan = await acall(
@@ -3975,7 +4037,7 @@
         } catch (e) {
           if (S.adm === A) toast(e.message);
         } finally {
-          button.disabled = false;
+          restore();
         }
       });
 
@@ -3995,7 +4057,7 @@
           button = $("#planSave"),
           A = S.adm;
         if (!input.reportValidity()) return;
-        button.disabled = true;
+        const restore = setBtnBusy(button, "Đang tạo…");
         try {
           const { year, plan } = await acall("createPlan", input.valueAsNumber);
           if (S.adm !== A) return;
@@ -4006,7 +4068,7 @@
         } catch (e) {
           if (S.adm === A) toast(e.message);
         } finally {
-          button.disabled = false;
+          restore();
         }
       }
 
@@ -4079,7 +4141,7 @@
           toast("Chọn bậc học cho chương trình tu học.");
           return;
         }
-        button.disabled = true;
+        const restore = setBtnBusy(button, "Đang lưu…");
         try {
           await acall("savePlanCell", year, key, value);
           if (S.adm !== A) return;
@@ -4090,7 +4152,7 @@
         } catch (e) {
           if (S.adm === A) toast(e.message);
         } finally {
-          button.disabled = false;
+          restore();
         }
       }
 
@@ -5254,6 +5316,10 @@
           )
             return toast("Nhập đủ tên, ngày 1–31, tháng 1–12");
         }
+        const restore = setBtnBusy(
+          $(`#modal [data-a="${kind === "TB" ? "saveTB" : "saveLe"}"]`),
+          "Đang lưu…",
+        );
         try {
           const r = await acall(fn, o),
             i = arr.findIndex((x) => x.ID === r.ID);
@@ -5262,6 +5328,7 @@
           toast("Đã lưu");
           vLich();
         } catch (e) {
+          restore();
           toast(e.message);
         }
       }
@@ -5277,6 +5344,7 @@
         }
         _arm = "";
         const arr = kind === "TB" ? S.adm.thongBao : S.adm.le;
+        showProgress("Đang xóa…");
         try {
           await acall(kind === "TB" ? "deleteNotice" : "deleteEvent", id);
           arr.splice(
@@ -5288,6 +5356,8 @@
           vLich();
         } catch (e) {
           toast(e.message);
+        } finally {
+          hideProgress();
         }
       }
 
@@ -5390,8 +5460,8 @@
           ([k]) => (o[k] = $("#c_" + k).value.trim()),
         );
         if (!o.TEN_GD) return toast("Tên Gia Đình không được để trống");
-        const b = $("#bCai");
-        b.disabled = true;
+        const b = $("#bCai"),
+          restore = setBtnBusy(b, "Đang lưu…");
         try {
           const saved = await acall("saveSettings", o);
           if (S.adm !== admin) return;
@@ -5411,7 +5481,7 @@
           render();
         } catch (e) {
           toast(e.message);
-          b.disabled = false;
+          restore();
         }
       }
 
@@ -5427,7 +5497,12 @@
           document.elementFromPoint(e.clientX, e.clientY) === backdrop;
       });
       document.addEventListener("click", (e) => {
-        if ($("#bLogin")?.disabled || !$("#logoutProgress").hidden) return;
+        if (
+          $("#bLogin")?.disabled ||
+          !$("#logoutProgress").hidden ||
+          !$("#globalProgress").hidden
+        )
+          return;
         if (e.target === backdrop) {
           if (backdropClick) closeModal();
           return;
@@ -5610,7 +5685,12 @@
         }
       });
       document.addEventListener("keydown", (e) => {
-        if ($("#bLogin")?.disabled || !$("#logoutProgress").hidden) return;
+        if (
+          $("#bLogin")?.disabled ||
+          !$("#logoutProgress").hidden ||
+          !$("#globalProgress").hidden
+        )
+          return;
         if (e.key === "Enter" && e.target.id === "pin") doLogin();
         if (e.key === "Enter" && e.target.id === "ask") {
           e.preventDefault();
