@@ -36,15 +36,15 @@
         --p: #005d05;
         --p2: #1a7f24;
         --pd: #00420a;
-        --pl: #e6f2e7;
-        --pll: #f3f9f3;
+        --pl: #e6f3e8;
+        --pll: #f3f9f4;
         --gold: #c49a3a;
         --goldl: #fbf4e4;
-        --bg: #f1f4f2;
+        --bg: #eef3ef;
         --card: #fff;
         --tx: #122219;
-        --mu: #6a7a70;
-        --bd: #e4ebe6;
+        --mu: #5f7065;
+        --bd: #dde6df;
         --red: #c0392b;
         --redl: #fbeae7;
         --amb: #b7791f;
@@ -52,9 +52,11 @@
         --blue: #2f6690;
         --bluel: #e6eff6;
         --r: 18px;
+        --sh-sm:
+          0 1px 2px rgba(0, 66, 10, 0.05), 0 4px 12px -6px rgba(0, 66, 10, 0.1);
         --sh:
-          0 1px 2px rgba(10, 40, 24, 0.05),
-          0 10px 30px -12px rgba(10, 40, 24, 0.12);
+          0 1px 2px rgba(0, 66, 10, 0.05),
+          0 10px 28px -12px rgba(0, 66, 10, 0.14);
       }
       * {
         box-sizing: border-box;
@@ -114,9 +116,10 @@
         gap: 12px;
         padding: 12px 16px;
         padding-top: max(12px, env(safe-area-inset-top));
-        background: rgba(241, 244, 242, 0.86);
+        background: rgba(238, 243, 239, 0.84);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(221, 230, 223, 0.55);
       }
       .brand {
         display: flex;
@@ -163,12 +166,24 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        box-shadow: 0 1px 2px rgba(0, 66, 10, 0.04);
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.12s ease;
+      }
+      .iconbtn:hover {
+        background: var(--pll);
+        border-color: rgba(26, 127, 36, 0.3);
+      }
+      .iconbtn:active {
+        transform: scale(0.95);
       }
       .pill {
         height: 40px;
         border-radius: 12px;
         border: 0;
-        background: var(--p);
+        background: linear-gradient(135deg, var(--p), var(--p2));
         color: #fff;
         padding: 0 14px;
         font-weight: 600;
@@ -176,6 +191,16 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        box-shadow: 0 4px 12px -4px rgba(0, 93, 5, 0.4);
+        transition:
+          filter 0.15s ease,
+          transform 0.12s ease;
+      }
+      .pill:hover {
+        filter: brightness(1.06);
+      }
+      .pill:active {
+        transform: scale(0.97);
       }
       main {
         max-width: 1120px;
@@ -184,21 +209,23 @@
       }
       nav.bnav {
         position: fixed;
-        left: 12px;
-        right: 12px;
-        bottom: max(12px, env(safe-area-inset-bottom));
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
         z-index: 10;
-        background: rgba(255, 255, 255, 0.92);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         border: 1px solid var(--bd);
         border-radius: 22px;
-        box-shadow: var(--sh);
+        box-shadow: 0 8px 28px -8px rgba(0, 66, 10, 0.18);
         display: flex;
-        padding: 6px;
+        gap: 2px;
+        padding: 5px;
       }
       nav.bnav button {
         flex: 1;
+        min-width: 0;
         border: 0;
         background: none;
         color: var(--mu);
@@ -210,10 +237,19 @@
         gap: 3px;
         padding: 7px 2px;
         border-radius: 16px;
+        white-space: nowrap;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease,
+          transform 0.12s ease;
+      }
+      nav.bnav button:active {
+        transform: scale(0.95);
       }
       nav.bnav button.on {
         color: var(--p);
         background: var(--pl);
+        font-weight: 700;
       }
       @media (min-width: 960px) {
         aside {
@@ -226,8 +262,15 @@
           height: 100vh;
           overflow: auto;
           padding: 22px 16px;
-          background: linear-gradient(180deg, var(--pd), #00330a);
+          background:
+            radial-gradient(
+              circle at 15% 0%,
+              rgba(26, 127, 36, 0.35),
+              transparent 55%
+            ),
+            linear-gradient(180deg, var(--pd) 0%, #003109 100%);
           color: #fff;
+          box-shadow: 4px 0 24px -16px rgba(0, 40, 8, 0.45);
         }
         aside .brand {
           flex: none;
@@ -251,21 +294,26 @@
           gap: 12px;
           border: 0;
           background: none;
-          color: rgba(255, 255, 255, 0.75);
+          color: rgba(255, 255, 255, 0.78);
           font-size: 14.5px;
           font-weight: 500;
           padding: 11px 14px;
           border-radius: 12px;
           text-align: left;
+          transition:
+            background 0.15s ease,
+            color 0.15s ease,
+            transform 0.12s ease;
         }
         aside .snav button:hover {
-          background: rgba(255, 255, 255, 0.07);
+          background: rgba(255, 255, 255, 0.09);
           color: #fff;
         }
         aside .snav button.on {
-          background: rgba(255, 255, 255, 0.14);
+          background: rgba(255, 255, 255, 0.16);
           color: #fff;
-          font-weight: 600;
+          font-weight: 700;
+          box-shadow: inset 3px 0 0 #8ce093;
         }
         aside .foot {
           margin-top: auto;
@@ -291,8 +339,9 @@
       .h1 {
         font-size: 22px;
         font-weight: 800;
-        letter-spacing: -0.3px;
-        margin: 6px 0 2px;
+        letter-spacing: -0.35px;
+        color: var(--pd);
+        margin: 8px 0 2px;
       }
       .lead {
         color: var(--mu);
@@ -319,12 +368,13 @@
         border-radius: var(--r);
         box-shadow: var(--sh);
         padding: 18px;
-        border: 1px solid rgba(228, 235, 230, 0.7);
+        border: 1px solid var(--bd);
       }
       .card h3 {
         margin: 0 0 12px;
         font-size: 15px;
         font-weight: 700;
+        color: var(--pd);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -338,14 +388,16 @@
       .hero {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(
-          135deg,
-          var(--pd) 0%,
-          var(--p) 55%,
-          var(--p2) 100%
-        );
+        background:
+          radial-gradient(
+            circle at 85% 15%,
+            rgba(162, 232, 168, 0.2),
+            transparent 45%
+          ),
+          linear-gradient(135deg, var(--pd) 0%, var(--p) 52%, var(--p2) 100%);
         color: #fff;
         border: 0;
+        box-shadow: 0 14px 30px -14px rgba(0, 66, 10, 0.55);
       }
       .hero .wm {
         position: absolute;
@@ -400,12 +452,20 @@
         border: 1px solid var(--bd);
         border-radius: 14px;
         padding: 12px 14px;
+        transition:
+          border-color 0.15s ease,
+          transform 0.15s ease;
+      }
+      .kpi:hover {
+        border-color: rgba(26, 127, 36, 0.28);
       }
       .kpi b {
         display: block;
         font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.5px;
+        color: var(--pd);
+        font-variant-numeric: tabular-nums;
       }
       .kpi span {
         font-size: 12px;
@@ -450,6 +510,20 @@
         background: var(--pll);
         border: 1px solid var(--bd);
         cursor: pointer;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.12s ease,
+          box-shadow 0.15s ease;
+      }
+      .task:hover {
+        background: #fff;
+        border-color: rgba(26, 127, 36, 0.3);
+        box-shadow: var(--sh-sm);
+        transform: translateY(-1px);
+      }
+      .task:active {
+        transform: scale(0.99);
       }
       .task + .task {
         margin-top: 10px;
@@ -507,6 +581,13 @@
       }
       .lst .it.tap {
         cursor: pointer;
+        margin: 0 -8px;
+        padding: 11px 8px;
+        border-radius: 12px;
+        transition: background 0.15s ease;
+      }
+      .lst .it.tap:hover {
+        background: var(--pll);
       }
       .av {
         width: 38px;
@@ -617,11 +698,25 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        box-shadow: 0 1px 2px rgba(0, 66, 10, 0.04);
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease,
+          transform 0.12s ease;
+      }
+      .seg button:hover:not(.on) {
+        background: var(--pll);
+        border-color: rgba(26, 127, 36, 0.3);
+      }
+      .seg button:active {
+        transform: scale(0.97);
       }
       .seg button.on {
-        background: var(--pd);
+        background: linear-gradient(135deg, var(--pd), var(--p));
         border-color: var(--pd);
         color: #fff;
+        box-shadow: 0 4px 10px -4px rgba(0, 66, 10, 0.45);
       }
       .seg button .ok {
         width: 16px;
@@ -925,6 +1020,31 @@
       .study-table tbody tr:hover {
         background: #f8fbf8;
       }
+      .study-table tbody tr.is-today {
+        background: var(--pl);
+        box-shadow: inset 4px 0 0 var(--p2);
+      }
+      .study-table tbody tr.is-today:hover {
+        background: #dcefe0;
+      }
+      .study-table tbody tr.is-today .study-stt {
+        background: var(--p);
+        color: #fff;
+      }
+      .study-today-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        margin-left: 6px;
+        border-radius: 999px;
+        background: var(--p);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.3;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
       .study-stt {
         display: inline-flex;
         align-items: center;
@@ -1119,6 +1239,24 @@
         .study-table tbody tr:hover {
           background: #fff;
         }
+        .study-table tbody tr.is-today {
+          background: linear-gradient(180deg, var(--pl) 0%, #fff 55%);
+          border: 1.5px solid var(--p2);
+          box-shadow: 0 6px 18px -8px rgba(26, 127, 36, 0.35);
+        }
+        .study-table tbody tr.is-today:hover {
+          background: linear-gradient(180deg, var(--pl) 0%, #fff 55%);
+        }
+        .study-planned-val {
+          display: inline-flex;
+          align-items: center;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+          gap: 4px;
+        }
+        .study-planned-val .study-today-badge {
+          margin-left: 0;
+        }
         .study-table tbody tr:last-child {
           margin-bottom: 0;
         }
@@ -1217,6 +1355,16 @@
         border-radius: 14px;
         padding: 0 12px;
         margin-bottom: 12px;
+        color: var(--mu);
+        box-shadow: 0 1px 2px rgba(0, 66, 10, 0.04);
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .search:focus-within {
+        border-color: var(--p2);
+        box-shadow: 0 0 0 3px rgba(26, 127, 36, 0.14);
+        color: var(--p);
       }
       .search input {
         border: 0;
@@ -1268,25 +1416,45 @@
         padding: 12px 16px;
         font-size: 15px;
         font-weight: 700;
-        background: var(--p);
+        background: linear-gradient(135deg, var(--p), var(--p2));
         color: #fff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
+        box-shadow: 0 4px 12px -4px rgba(0, 93, 5, 0.38);
+        transition:
+          filter 0.15s ease,
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.12s ease;
+      }
+      .btn:hover:not(:disabled) {
+        filter: brightness(1.05);
+      }
+      .btn:active:not(:disabled) {
+        transform: scale(0.98);
       }
       .btn.sec {
         background: var(--pl);
         color: var(--p);
+        box-shadow: none;
       }
       .btn.red {
         background: var(--redl);
         color: var(--red);
+        box-shadow: none;
       }
       .btn.ghost {
         background: #fff;
         border: 1px solid var(--bd);
         color: var(--tx);
+        box-shadow: 0 1px 2px rgba(0, 66, 10, 0.04);
+      }
+      .btn.ghost:hover:not(:disabled) {
+        background: var(--pll);
+        border-color: rgba(26, 127, 36, 0.3);
+        filter: none;
       }
       .btn.sm {
         padding: 7px 12px;
@@ -1543,10 +1711,22 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 10px 4px;
+        padding: 10px 8px;
+        margin: 0 -8px;
+        border-radius: 12px;
         border-bottom: 1px solid var(--bd);
         cursor: pointer;
         user-select: none;
+        transition: background 0.14s ease;
+      }
+      .person:hover {
+        background: #f6faf7;
+      }
+      .person.co {
+        background: rgba(230, 243, 232, 0.55);
+      }
+      .person.phep {
+        background: rgba(253, 243, 225, 0.65);
       }
       .person:last-child {
         border-bottom: 0;
@@ -1582,6 +1762,52 @@
       @media (min-width: 960px) {
         .savebar {
           bottom: 16px;
+        }
+      }
+      .dd-date-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .dd-date-col {
+        flex: 1;
+        min-width: 0;
+      }
+      .dd-meta {
+        margin: 8px 2px 12px;
+      }
+      .dd-stat {
+        flex: none;
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        padding: 9px 13px;
+        min-height: 44px;
+        border-radius: 12px;
+        white-space: nowrap;
+        background: var(--pll);
+        border-color: rgba(26, 127, 36, 0.22);
+        box-shadow: 0 1px 2px rgba(0, 66, 10, 0.05);
+      }
+      .dd-stat b {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--p);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .dd-stat span {
+        font-size: 13px;
+        color: var(--mu);
+        font-weight: 600;
+      }
+      @media (min-width: 760px) {
+        .dd-stat {
+          padding: 12px 18px;
+          gap: 6px;
+        }
+        .dd-stat b {
+          font-size: 24px;
         }
       }
       .tl .ev {
@@ -1632,6 +1858,14 @@
         overflow: auto;
         border-radius: 24px 24px 0 0;
         padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+        box-shadow: 0 24px 60px -18px rgba(0, 38, 10, 0.45);
+        animation: sheet-in 0.18s ease-out;
+      }
+      @keyframes sheet-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
       }
       @media (min-width: 760px) {
         .modal {
@@ -1799,8 +2033,12 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .auth-spinner,
-        .logout-progress .card {
+        .logout-progress .card,
+        .sheet {
           animation: none;
+        }
+        * {
+          transition-duration: 0.01ms !important;
         }
       }
       .cbs {
@@ -2017,8 +2255,7 @@
       ];
       const NAV_ADM = [
         ["dash", "dash", "Tổng quan"],
-        ["dd", "check", "Điểm danh"],
-        ["tv", "users", "Thành viên"],
+        ["qld", "users", "Quản lý đoàn"],
         ["bc", "chart", "Báo cáo"],
         ["lich", "cal", "Lịch & TB"],
         ["dean", "cal", "Đề án"],
@@ -2029,6 +2266,7 @@
         token: null,
         name: "",
         tab: "home",
+        qldTab: "tv",
         vf: {},
         doanNg: "",
         doanQ: "",
@@ -2598,8 +2836,7 @@
         const V = S.adm
           ? {
               dash: vDash,
-              dd: vDD,
-              tv: vTV,
+              qld: vQLD,
               bc: vBC,
               lich: vLich,
               dean: vPlan,
@@ -3298,10 +3535,14 @@
           ...L(record?.CoPhep).map((id) => [id, "phep"]),
         ]);
       }
-      function ddPrevious() {
-        return S.adm.diemDanh
-          .filter((r) => r.Nganh === S.ddNg && r.Ngay < S.ddDate)
-          .sort((a, b) => String(b.Ngay).localeCompare(String(a.Ngay)))[0];
+      const qldTabs = () => {
+        const isDD = S.qldTab === "dd";
+        return `<div class="seg" aria-label="Quản lý đoàn">
+    <button data-a="qldTab" data-v="tv" class="${isDD ? "" : "on"}" aria-pressed="${!isDD}">Thành viên</button>
+    <button data-a="qldTab" data-v="dd" class="${isDD ? "on" : ""}" aria-pressed="${isDD}">Điểm danh</button></div>`;
+      };
+      function vQLD() {
+        return S.qldTab === "dd" ? vDD() : vTV();
       }
       function vDD() {
         const A = S.adm;
@@ -3319,17 +3560,20 @@
         const d = pd(S.ddDate),
           done = (n) =>
             A.diemDanh.some((r) => r.Ngay === S.ddDate && r.Nganh === n);
-        $("#app").innerHTML = `
+        $("#app").innerHTML =
+          qldTabs() +
+          `
   <div class="h1">Điểm danh</div><p class="lead">Chạm 1 lần: có mặt · 2 lần: có phép · 3 lần: bỏ chọn</p>
-  <div id="ddEditor" ${saving ? "inert" : ""}><div class="grid g2"><div>
+  <div id="ddEditor" ${saving ? "inert" : ""}>
     <div class="seg" role="group" aria-label="Ngành">${NG.map((n) => `<button data-a="ddNg" data-v="${n}" class="${S.ddNg === n ? "on" : ""}" aria-pressed="${S.ddNg === n}">${done(n) ? '<span class="ok">✓</span>' : ""}${n}</button>`).join("")}</div>
     <div class="seg" role="group" aria-label="Giới tính">${["", "Nam", "Nữ"].map((g) => `<button data-a="ddGender" data-v="${g}" class="${S.ddGender === g ? "on" : ""}" aria-pressed="${S.ddGender === g}">${g || "Tất cả"}</button>`).join("")}</div>
-    <input type="date" id="ddDate" value="${S.ddDate}">
-    <div class="mu" style="margin:8px 2px 12px">${d ? THU[d.getDay()] + ", " + fd(d) : ""} · ${ex ? `đã lưu bởi ${esc(ex.NguoiDiemDanh)}` : "chưa điểm danh"}</div>
-  </div>
-  <div class="card" style="align-self:start"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:26px" id="ddN">0</b><span class="mu"> / ${mem.length} có mặt</span></div>
-    ${mem.length ? `<div style="display:flex;gap:6px"><button class="btn sec sm" data-a="ddAll">Có mặt hết</button>${ddPrevious() ? `<button class="btn ghost sm" data-a="ddCopy">Như buổi trước</button>` : ""}</div>` : ""}</div></div>
-  </div>
+    <div class="dd-date-row">
+      <div class="dd-date-col">
+        <input type="date" id="ddDate" value="${S.ddDate}">
+        <div class="mu dd-meta">${d ? THU[d.getDay()] + ", " + fd(d) : ""} · ${ex ? `đã lưu bởi ${esc(ex.NguoiDiemDanh)}` : "chưa điểm danh"}</div>
+      </div>
+      <div class="card dd-stat" aria-live="polite"><b id="ddN">0</b><span>/ ${mem.length} có mặt</span></div>
+    </div>
   <div class="card" style="margin-top:12px">${mem.length ? mem.map((m) => `<div class="person ${S.ddMap[m.ID] || ""}" data-a="ddTog" data-id="${esc(m.ID)}"><span class="st">${S.ddMap[m.ID] === "phep" ? "P" : "✓"}</span><span style="flex:1;min-width:0"><b style="font-weight:600">${esc(m.HoTen)}</b><div class="mu">${esc(m.Bac || "")}${m.PhapDanh ? (m.Bac ? " · " : "") + esc(m.PhapDanh) : ""}</div></span></div>`).join("") : '<div class="empty">Không có thành viên đang sinh hoạt trong nhóm này.</div>'}</div>
   ${mem.length ? `<div class="savebar"><button class="btn full" id="ddSave" data-a="ddSave" style="box-shadow:var(--sh);padding:15px">Lưu điểm danh</button></div>` : ""}</div>`;
         ddCount();
@@ -3385,7 +3629,7 @@
           i >= 0 ? (A.diemDanh[i] = rec) : A.diemDanh.push(rec);
           S.ddMap = saved;
           toast("Đã lưu điểm danh " + nganh + (gender ? " · " + gender : ""));
-          if (!gender && S.tab === "dd") {
+          if (!gender && S.tab === "qld" && S.qldTab === "dd") {
             const next = NG.find(
               (n) =>
                 n !== nganh &&
@@ -3398,13 +3642,15 @@
           toast(e.message);
         } finally {
           if (S.ddSaving === A) S.ddSaving = null;
-          if (S.adm === A && S.tab === "dd") vDD();
+          if (S.adm === A && S.tab === "qld" && S.qldTab === "dd") vDD();
         }
       }
 
       /* =================== ADMIN: THÀNH VIÊN =================== */
       function vTV() {
-        $("#app").innerHTML = `
+        $("#app").innerHTML =
+          qldTabs() +
+          `
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="h1">Thành viên</div><p class="lead" id="tvC"></p></div><button class="btn" data-a="newTV">${I("plus", 18)} Thêm</button></div>
   <div class="search">${I("search")}<input id="tvQ" placeholder="Tìm tên, pháp danh, SĐT…" value="${esc(S.tvQ)}"></div>
   <div class="seg">${["", ...NG].map((n) => `<button data-a="tvNg" data-v="${n}" class="${S.tvNg === n ? "on" : ""}">${n || "Tất cả"}</button>`).join("")}</div>
@@ -3803,6 +4049,7 @@
               <button class="btn" data-a="studyNew">${I("plus", 18)} Tạo đề án tu học</button>
             </div>`
           );
+        const todayIso = iso(today());
         const lessons = [...plan.lessons].sort((a, b) => {
           const da = a.completed || "",
             db = b.completed || "";
@@ -3872,13 +4119,14 @@
       .map((label) => `<th scope="col">${label}</th>`)
       .join("")}</tr></thead>
     <tbody>${lessons
-      .map(
-        (item, i) => `<tr>
+      .map((item, i) => {
+        const isToday = item.planned === todayIso;
+        return `<tr class="${isToday ? "is-today" : ""}">
       <td class="study-cell-stt"><span class="study-stt">${i + 1}</span></td>
       <td class="study-cell-title study-title">${esc(item.title)}</td>
       <td class="study-cell-cat"><span class="study-category" style="${STUDY_COLORS[item.category]}">${esc(item.category)}</span></td>
       <td class="study-cell-meta" data-label="Người hướng dẫn">${esc(item.teacher || "—")}</td>
-      <td class="study-cell-meta" data-label="Ngày dự kiến">${fd(pd(item.planned)) || "—"}</td>
+      <td class="study-cell-meta" data-label="Ngày dự kiến"><span class="study-planned-val">${fd(pd(item.planned)) || "—"}${isToday ? '<span class="study-today-badge">Hôm nay</span>' : ""}</span></td>
       <td class="study-cell-meta" data-label="Ngày hoàn tất">${fd(pd(item.completed)) || "—"}</td>
       <td class="study-cell-meta" data-label="Tiến độ">${studyProgressTag(item.progress)}</td>
       <td class="study-cell-notes" data-label="Ghi chú">${esc(item.notes)}</td>
@@ -3894,8 +4142,8 @@
             <button class="btn sm red" data-a="studyDelete" data-id="${esc(item.id)}">Xóa bài</button>
           </footer>
         </div>
-      </td></tr>`,
-      )
+      </td></tr>`;
+      })
       .join("")}</tbody></table></div>`
         : `<div class="card study-empty">
             <div class="study-empty-ico">${I("cal", 22)}</div>
@@ -5510,7 +5758,13 @@
         const tb = e.target.closest("[data-tab]");
         if (tb) {
           closeModal();
-          S.tab = tb.dataset.tab;
+          const target = tb.dataset.tab;
+          if (target === "dd" || target === "tv") {
+            S.tab = "qld";
+            S.qldTab = target;
+          } else {
+            S.tab = target;
+          }
           S.askQ = "";
           return render();
         }
@@ -5550,22 +5804,11 @@
               el.querySelector(".st").textContent = n === "phep" ? "P" : "✓";
               ddCount();
             },
-            ddAll: () => {
-              ddMembers().forEach((m) => {
-                if (!S.ddMap[m.ID]) S.ddMap[m.ID] = "co";
-              });
-              vDD();
-            },
-            ddCopy: () => {
-              const present = new Set(L(ddPrevious()?.CoMat));
-              if (!S.ddGender) S.ddMap = {};
-              ddMembers().forEach(({ ID }) => {
-                if (present.has(ID)) S.ddMap[ID] = "co";
-                else delete S.ddMap[ID];
-              });
-              vDD();
-            },
             ddSave,
+            qldTab: () => {
+              S.qldTab = v === "dd" ? "dd" : "tv";
+              vQLD();
+            },
             tvNg: () => {
               S.tvNg = v;
               vTV();
