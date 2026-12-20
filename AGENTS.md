@@ -16,6 +16,7 @@ Các tab dữ liệu chính trong Sheet (xem `HEAD` trong `CODE.js`):
 
 - **Ngôn ngữ**: Trao đổi, thông báo UI, nhãn nút và comment code đều dùng **tiếng Việt**, giữ đúng thuật ngữ GĐPT (_Huynh trưởng, Đoàn sinh, Oanh Vũ, Thiếu, Thanh, Pháp danh, Bậc học, Cấp…_).
 - **Thay đổi tối thiểu**: Chỉ sửa phần liên quan trực tiếp đến yêu cầu; không tự ý refactor toàn bộ file.
+- **Dọn sạch code khi refactor hoặc xóa tính năng**: Khi được yêu cầu refactor hoặc xóa bỏ một tính năng, phải xóa đầy đủ code liên quan ở cả **HTML**, **JavaScript**, **CSS** (trong `index.html`) và backend (**`CODE.js`**), đồng thời kiểm tra kỹ và **không xóa** những phần đang dùng chung với tính năng khác.
 - **Không tự tạo thêm file/thư viện** (npm, bundler, framework CSS/JS) nếu người dùng không yêu cầu.
 - **Bảo mật dữ liệu hiển thị**: Mọi dữ liệu người dùng nhập khi ghép vào HTML phải đi qua hàm `esc(...)`.
 - **Múi giờ & ngày tháng**: Backend dùng `Asia/Ho_Chi_Minh`, lưu ngày chuẩn ISO `YYYY-MM-DD`, hiển thị trên UI qua `fd(pd(...))` / `fdm(...)`.
@@ -42,6 +43,7 @@ Tái sử dụng đúng 3 helper có sẵn để tránh giật bố cục và tr
 ## 4. Quy ước Backend (`CODE.js`)
 
 - **Không tự ý đổi tên/thứ tự cột** trong `HEAD` nếu chưa có xác nhận (tránh lệch dữ liệu Google Sheet đang chạy).
+- **Xóa mềm (`isDeleted`)**: Với các tab cần giữ lịch sử (như `QuyDoan` cho cả quỹ thu và chi tiêu), thêm cột `isDeleted` ở **cuối** `HEAD` để không làm lệch cột cũ; khi xóa chỉ đánh dấu `isDeleted = 'TRUE'` (dùng `softDeleteRow_`, cập nhật `CapNhat` và người thao tác) thay vì `deleteRow`. Khi đọc dữ liệu trả về API phải lọc bỏ các dòng có `isDeleted` (`'TRUE'` / `'true'` / `'1'`).
 - Luôn kiểm tra dữ liệu đầu vào trước khi ghi Sheet; trả lỗi rõ ràng bằng tiếng Việt.
 - Khi thêm/sửa hàm API ở `CODE.js`, nhắc người dùng **triển khai phiên bản mới** trên Google Apps Script để API mới có hiệu lực.
 

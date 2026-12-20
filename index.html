@@ -1810,6 +1810,530 @@
           font-size: 24px;
         }
       }
+      .fund-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .fund-head-acts {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .fund-hero {
+        margin-bottom: 14px;
+        padding: 20px;
+      }
+      .fund-hero .big {
+        font-size: clamp(30px, 7vw, 42px);
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .fund-amount {
+        font-weight: 800;
+        color: var(--p);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .fund-amount.is-chi {
+        color: var(--red);
+      }
+      .fund-src-tag {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .fund-src-tag.is-tv {
+        background: var(--pl);
+        color: var(--p);
+      }
+      .fund-src-tag.is-ngoai {
+        background: var(--goldl);
+        color: #8a6a1f;
+      }
+      .fund-src-tag.is-chi {
+        background: var(--redl);
+        color: var(--red);
+      }
+      .fund-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+      .fund-table :is(th, td) {
+        text-align: left;
+        padding: 13px 12px;
+        border-bottom: 1px solid var(--bd);
+        vertical-align: middle;
+      }
+      .fund-table thead th {
+        background: var(--pll);
+        color: var(--pd);
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .fund-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .fund-table tbody tr:hover {
+        background: #f8fbf8;
+      }
+      .fund-table tbody tr.fund-row-tap {
+        cursor: pointer;
+      }
+      .fund-src-list {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .fund-cell-updated {
+        color: var(--mu);
+        font-size: 13px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .fund-ext-item {
+        padding: 12px;
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        background: var(--pll);
+        margin-bottom: 10px;
+      }
+      .fund-ext-head {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      .fund-ext-head > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .fund-ext-head .btn {
+        flex: none;
+        min-height: 40px;
+      }
+      .fund-ext-item label.f {
+        margin-top: 8px;
+      }
+      .fund-ext-item textarea {
+        min-height: 62px;
+      }
+      .fund-money-input {
+        font-variant-numeric: tabular-nums;
+      }
+      .fund-ext-amt-preview {
+        margin-top: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--p);
+      }
+      .fund-cell-num {
+        text-align: right !important;
+      }
+      .fund-cell-notes {
+        color: var(--mu);
+        font-size: 13px;
+        max-width: 260px;
+        overflow-wrap: anywhere;
+      }
+      .fund-scroll {
+        overflow: auto;
+        border: 1px solid var(--bd);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 66, 10, 0.04);
+      }
+      .fund-count-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        color: var(--mu);
+        font-weight: 600;
+      }
+      .fund-count-meta {
+        white-space: nowrap;
+      }
+      .fund-count-sums {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .fund-sum-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .fund-sum-pill.is-thu {
+        background: var(--pl);
+        color: var(--p);
+      }
+      .fund-sum-pill.is-chi {
+        background: var(--redl);
+        color: var(--red);
+      }
+      .fund-count-bar b {
+        color: inherit;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .fund-count-meta b {
+        color: var(--pd);
+      }
+      @media (max-width: 759px) {
+        .fund-count-bar {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+        }
+        .fund-count-sums {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .fund-sum-pill {
+          justify-content: center;
+          padding: 7px 10px;
+          border-radius: 12px;
+          font-size: 13px;
+        }
+      }
+      .fund-pager {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .fund-pager button {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 10px;
+        border: 1px solid var(--bd);
+        background: #fff;
+        color: var(--tx);
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 1px 2px rgba(0, 66, 10, 0.04);
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .fund-pager button:hover:not(:disabled):not(.on) {
+        background: var(--pll);
+        border-color: rgba(26, 127, 36, 0.3);
+      }
+      .fund-pager button.on {
+        background: linear-gradient(135deg, var(--pd), var(--p));
+        border-color: var(--pd);
+        color: #fff;
+      }
+      .fund-pager button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .fund-pager-dots {
+        padding: 0 4px;
+        color: var(--mu);
+        font-weight: 700;
+      }
+      .fund-src-seg {
+        margin-bottom: 8px;
+      }
+      .fund-src-seg button {
+        flex: 1;
+        justify-content: center;
+      }
+      .fund-preview {
+        margin-top: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--p);
+      }
+      .fund-batch-wrap {
+        max-height: 50vh;
+        overflow: auto;
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        background: #fff;
+        margin-top: 10px;
+      }
+      .fund-batch-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+      .fund-batch-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--pll);
+        color: var(--pd);
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--bd);
+        text-align: left;
+      }
+      .fund-batch-table thead th:last-child {
+        width: 142px;
+        text-align: right;
+      }
+      .fund-batch-table tbody td {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--bd);
+        vertical-align: middle;
+        text-align: left;
+      }
+      .fund-batch-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .fund-batch-table tbody tr.has-amt {
+        background: rgba(230, 243, 232, 0.5);
+      }
+      .fund-batch-table .fund-batch-sub {
+        font-size: 12px;
+        color: var(--mu);
+        margin-top: 1px;
+      }
+      .fund-batch-ht {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        background: var(--goldl);
+        color: #8a6a1f;
+        vertical-align: middle;
+      }
+      .fund-batch-group td {
+        background: var(--bg);
+        color: var(--mu);
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        padding: 6px 12px !important;
+      }
+      .fund-batch-amt {
+        width: 100%;
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .fund-batch-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--pll);
+        border: 1px solid var(--bd);
+        font-size: 13px;
+        color: var(--mu);
+        font-weight: 600;
+      }
+      .fund-batch-total b {
+        color: var(--p);
+        font-variant-numeric: tabular-nums;
+      }
+      .fund-batch-total b.is-chi {
+        color: var(--red);
+      }
+      .fund-exp-row {
+        display: grid;
+        grid-template-columns:
+          minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr)
+          auto;
+        gap: 8px;
+        align-items: end;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .fund-exp-row:last-child {
+        border-bottom: 0;
+      }
+      .fund-exp-row label.f {
+        margin: 0 0 4px;
+        font-size: 11.5px;
+      }
+      .fund-exp-row input {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 14px;
+      }
+      .fund-exp-amt {
+        text-align: right;
+        font-weight: 700;
+      }
+      .fund-exp-row .btn {
+        min-height: 38px;
+      }
+      @media (max-width: 639px) {
+        .fund-exp-row {
+          grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+          gap: 8px;
+          padding: 12px;
+        }
+        .fund-exp-row .fund-exp-col-name {
+          grid-column: 1 / 2;
+        }
+        .fund-exp-row .fund-exp-col-amt {
+          grid-column: 2 / -1;
+        }
+        .fund-exp-row .fund-exp-col-note {
+          grid-column: 1 / 3;
+        }
+        .fund-exp-row .fund-exp-col-act {
+          grid-column: 3;
+        }
+      }
+      @media (max-width: 480px) {
+        .fund-batch-table thead th:last-child {
+          width: 118px;
+        }
+        .fund-batch-table tbody td {
+          padding: 8px 10px;
+        }
+      }
+      @media (max-width: 759px) {
+        .fund-head {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
+        }
+        .fund-head-acts {
+          display: flex;
+          width: 100%;
+        }
+        .fund-head-acts .btn {
+          flex: 1 1 auto;
+        }
+        .fund-scroll {
+          overflow: visible;
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+          box-shadow: none;
+        }
+        .fund-table,
+        .fund-table tbody {
+          display: block;
+          width: 100%;
+        }
+        .fund-table thead {
+          display: none;
+        }
+        .fund-table tbody tr {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 8px 12px;
+          background: #fff;
+          border: 1px solid var(--bd);
+          border-radius: 16px;
+          padding: 14px;
+          margin-bottom: 10px;
+          box-shadow: 0 1px 3px rgba(0, 66, 10, 0.05);
+        }
+        .fund-table tbody tr:hover {
+          background: #fff;
+        }
+        .fund-table tbody tr:last-child {
+          margin-bottom: 0;
+        }
+        .fund-table td {
+          display: block;
+          padding: 0;
+          border: 0;
+          max-width: none;
+        }
+        .fund-cell-date {
+          grid-column: 1;
+          font-size: 12.5px;
+          color: var(--mu);
+          font-weight: 600;
+          align-self: center;
+        }
+        .fund-cell-num {
+          grid-column: 2;
+          font-size: 16px;
+          align-self: center;
+        }
+        .fund-cell-name {
+          grid-column: 1 / -1;
+          font-size: 15px;
+          font-weight: 700;
+          color: var(--pd);
+        }
+        .fund-cell-src {
+          grid-column: 1 / -1;
+        }
+        .fund-cell-updated {
+          grid-column: 1 / -1;
+          font-size: 12.5px;
+          color: var(--mu);
+        }
+        .fund-cell-updated::before {
+          content: "Cập nhật: ";
+          font-weight: 600;
+        }
+        .fund-cell-notes {
+          grid-column: 1 / -1;
+          background: var(--pll);
+          border: 1px solid var(--bd);
+          border-radius: 10px;
+          padding: 8px 10px;
+          color: var(--tx);
+        }
+        .fund-cell-notes:empty {
+          display: none;
+        }
+        .fund-cell-actions {
+          grid-column: 1 / -1;
+          padding-top: 10px;
+          margin-top: 2px;
+          border-top: 1px solid var(--bd);
+        }
+        .fund-table .study-actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          width: 100%;
+        }
+        .fund-table .study-actions .btn {
+          min-height: 38px;
+        }
+      }
       .tl .ev {
         position: relative;
         padding: 0 0 14px 22px;
@@ -2280,6 +2804,8 @@
         tvNg: "",
         tvGender: "",
         tvTT: ACT,
+        quyNg: "Oanh Vũ Nam",
+        quyPage: 1,
         bcSeg: "ky",
         pk: "thang",
         pv: "",
@@ -3536,13 +4062,16 @@
         ]);
       }
       const qldTabs = () => {
-        const isDD = S.qldTab === "dd";
+        const cur = S.qldTab || "tv";
         return `<div class="seg" aria-label="Quản lý đoàn">
-    <button data-a="qldTab" data-v="tv" class="${isDD ? "" : "on"}" aria-pressed="${!isDD}">Thành viên</button>
-    <button data-a="qldTab" data-v="dd" class="${isDD ? "on" : ""}" aria-pressed="${isDD}">Điểm danh</button></div>`;
+    <button data-a="qldTab" data-v="tv" class="${cur === "tv" ? "on" : ""}" aria-pressed="${cur === "tv"}">Thành viên</button>
+    <button data-a="qldTab" data-v="dd" class="${cur === "dd" ? "on" : ""}" aria-pressed="${cur === "dd"}">Điểm danh</button>
+    <button data-a="qldTab" data-v="quy" class="${cur === "quy" ? "on" : ""}" aria-pressed="${cur === "quy"}">Quỹ đoàn</button></div>`;
       };
       function vQLD() {
-        return S.qldTab === "dd" ? vDD() : vTV();
+        if (S.qldTab === "dd") return vDD();
+        if (S.qldTab === "quy") return vFund();
+        return vTV();
       }
       function vDD() {
         const A = S.adm;
@@ -3694,7 +4223,10 @@
                   t.push('<span class="tag">Sen Trắng</span>');
                 if (!m.PhapDanh && !m.QuyY)
                   t.push('<span class="tag b">Chưa quy y</span>');
-                return `<div class="it tap" data-a="editTV" data-id="${esc(m.ID)}">${avHtml(m)}<div class="n"><b>${esc(m.HoTen)}</b>${m.PhapDanh ? ` <span class="mu">· ${esc(m.PhapDanh)}</span>` : ""}<div class="s">${esc(ngLabel(m.Nganh))}${m.Bac ? " · " + esc(m.Bac) : ""}</div><div>${t.join("")}</div></div><span class="go mu">${I("chev", 18)}</span></div>`;
+                const bacTxt = m.Bac
+                  ? (/^bậc\s+/i.test(m.Bac) ? "" : "Bậc ") + m.Bac
+                  : "";
+                return `<div class="it tap" data-a="editTV" data-id="${esc(m.ID)}">${avHtml(m)}<div class="n"><b>${esc(m.HoTen)}</b>${m.PhapDanh ? ` <span class="mu">· ${esc(m.PhapDanh)}</span>` : ""}<div class="s">${esc(ngLabel(m.Nganh))}${bacTxt ? " · " + esc(bacTxt) : ""}</div><div>${t.join("")}</div></div><span class="go mu">${I("chev", 18)}</span></div>`;
               })
               .join("")
           : '<div class="empty">Không tìm thấy.</div>';
@@ -3871,6 +4403,753 @@
         } catch (e) {
           toast(e.message);
           restore();
+        }
+      }
+
+      /* =================== ADMIN: QUỸ ĐOÀN =================== */
+      const FUND_DOAN = [
+        "Oanh Vũ Nam",
+        "Oanh Vũ Nữ",
+        "Thiếu Nam",
+        "Thiếu Nữ",
+        "Thanh Nam",
+        "Thanh Nữ",
+      ];
+      const memberDoan = (m) => `${m.Nganh} ${m.GioiTinh}`;
+      const isFundMemberAllowed = (m, nganh) =>
+        memberDoan(m) === nganh ||
+        (m.Nganh === "Huynh Trưởng" && m.GioiTinh === "Nam");
+      const fmtVnd = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " ₫";
+      const fmtMoneyInput = (v) => {
+        const digits = String(v == null ? "" : v).replace(/\D/g, "");
+        return digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "";
+      };
+      const parseMoneyInput = (v) => {
+        const digits = String(v == null ? "" : v).replace(/\D/g, "");
+        return digits ? Number(digits) : NaN;
+      };
+      const fmtFundUpdated = (s) => {
+        const str = String(s || "").trim();
+        if (!str) return "—";
+        const [dPart, tPart] = str.split(" ");
+        const d = fd(pd(dPart));
+        if (!d) return str;
+        return tPart ? `${d} ${tPart}` : d;
+      };
+      async function vFund() {
+        const A = S.adm;
+        if (!A) return;
+        if (!A.fund) {
+          $("#app").innerHTML = qldTabs() + loadingHtml("Đang tải quỹ đoàn…");
+          const req = (A.fundReq = Symbol());
+          try {
+            const data = await acall("getFundData");
+            if (
+              S.adm !== A ||
+              S.tab !== "qld" ||
+              S.qldTab !== "quy" ||
+              A.fundReq !== req
+            )
+              return;
+            A.fund = {
+              inits:
+                data?.inits && typeof data.inits === "object" ? data.inits : {},
+              entries: Array.isArray(data?.entries) ? data.entries : [],
+            };
+          } catch (e) {
+            if (
+              S.adm === A &&
+              S.tab === "qld" &&
+              S.qldTab === "quy" &&
+              A.fundReq === req
+            ) {
+              $("#app").innerHTML =
+                qldTabs() +
+                `<div class="card"><p role="alert" style="margin-top:0">${esc(e.message)}</p><button class="btn sec" data-a="quyRetry">Tải lại</button></div>`;
+            }
+            return;
+          }
+        }
+        if (!FUND_DOAN.includes(S.quyNg)) S.quyNg = FUND_DOAN[0];
+        const ng = S.quyNg;
+        const init = A.fund.inits?.[ng] || null;
+        const ngEntries = A.fund.entries.filter((r) => r.Nganh === ng);
+        const initAmt = Number(init?.SoTien) || 0;
+        const totalIn = ngEntries
+          .filter((r) => r.Loai !== "CHI")
+          .reduce((s, r) => s + (Number(r.SoTien) || 0), 0);
+        const totalOut = ngEntries
+          .filter((r) => r.Loai === "CHI")
+          .reduce((s, r) => s + (Number(r.SoTien) || 0), 0);
+        const totalFund = initAmt + totalIn - totalOut;
+        const thisMonth = iso(today()).slice(0, 7);
+        const monthIn = ngEntries
+          .filter(
+            (r) =>
+              r.Loai !== "CHI" && String(r.Ngay || "").startsWith(thisMonth),
+          )
+          .reduce((s, r) => s + (Number(r.SoTien) || 0), 0);
+        const monthOut = ngEntries
+          .filter(
+            (r) =>
+              r.Loai === "CHI" && String(r.Ngay || "").startsWith(thisMonth),
+          )
+          .reduce((s, r) => s + (Number(r.SoTien) || 0), 0);
+        $("#app").innerHTML =
+          qldTabs() +
+          `<div class="fund-head">
+            <div class="h1">Quỹ đoàn</div>
+            <div class="fund-head-acts">
+              <button class="btn ghost sm" data-a="quyInit">${init ? "Sửa quỹ ban đầu" : I("plus", 16) + " Khởi tạo quỹ"}</button>
+              <button class="btn red" data-a="quyExpNew">${I("plus", 18)} Chi tiền</button>
+              <button class="btn" data-a="quyNew">${I("plus", 18)} Ghi đóng quỹ</button>
+            </div>
+          </div>
+          <div class="seg" role="group" aria-label="Chọn đoàn">${FUND_DOAN.map((n) => `<button data-a="quyNg" data-v="${n}" class="${ng === n ? "on" : ""}" aria-pressed="${ng === n}">${A.fund.inits?.[n] ? '<span class="ok">✓</span>' : ""}${n}</button>`).join("")}</div>
+          <div class="card hero fund-hero">
+            ${WM}
+            <div class="k">Tổng quỹ ${esc(ng)}</div>
+            <div class="big">${fmtVnd(totalFund)}</div>
+            <div class="k" style="margin-top:4px">${
+              init
+                ? `Khởi tạo ngày ${fd(pd(init.Ngay))}${init.GhiChu ? " · " + esc(init.GhiChu) : ""}`
+                : `Chưa khởi tạo quỹ ban đầu cho đoàn ${esc(ng)}.`
+            }</div>
+            <div class="row2">
+              <span class="chipw">Ban đầu: ${fmtVnd(initAmt)}</span>
+              <span class="chipw">Đã thu: +${fmtVnd(totalIn)}</span>
+              <span class="chipw">Đã chi: -${fmtVnd(totalOut)}</span>
+              <span class="chipw">Tháng này: +${fmtVnd(monthIn)} / -${fmtVnd(monthOut)}</span>
+            </div>
+          </div>
+          <div id="fundBody"></div>`;
+        fundList();
+      }
+      function fundList() {
+        const A = S.adm;
+        if (!A?.fund || !$("#fundBody")) return;
+        const filtered = A.fund.entries.filter((r) => r.Nganh === S.quyNg);
+        // Nhóm theo (ngày, loại THU/CHI) để hiển thị chung trong 1 bảng
+        const byKey = new Map();
+        filtered.forEach((r) => {
+          const d = r.Ngay || "";
+          const loai = r.Loai === "CHI" ? "CHI" : "THU";
+          const key = d + "|" + loai;
+          if (!byKey.has(key)) {
+            byKey.set(key, {
+              date: d,
+              loai,
+              total: 0,
+              count: 0,
+              hasTV: false,
+              hasExt: false,
+              updated: "",
+            });
+          }
+          const g = byKey.get(key);
+          g.total += Number(r.SoTien) || 0;
+          g.count++;
+          if (loai === "THU") {
+            if (r.NguonLoai === "NGOAI") g.hasExt = true;
+            else g.hasTV = true;
+          }
+          const up = String(r.CapNhat || "");
+          if (up > g.updated) g.updated = up;
+        });
+        const rows = [...byKey.values()].sort(
+          (a, b) =>
+            String(b.date).localeCompare(String(a.date)) ||
+            String(b.updated).localeCompare(String(a.updated)),
+        );
+        if (!rows.length) {
+          $("#fundBody").innerHTML = `<div class="card study-empty">
+              <div class="study-empty-ico">${I("gift", 22)}</div>
+              <strong>Chưa có giao dịch quỹ</strong>
+              <p>Chọn “Ghi đóng quỹ” hoặc “Chi tiền” để bắt đầu theo dõi quỹ của đoàn.</p>
+              <button class="btn" data-a="quyNew">${I("plus", 18)} Ghi đóng quỹ</button>
+            </div>`;
+          return;
+        }
+        const sumThu = rows
+          .filter((g) => g.loai === "THU")
+          .reduce((s, g) => s + g.total, 0);
+        const sumChi = rows
+          .filter((g) => g.loai === "CHI")
+          .reduce((s, g) => s + g.total, 0);
+        const pageSize = 10;
+        const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+        S.quyPage = Math.min(Math.max(1, S.quyPage || 1), totalPages);
+        const start = (S.quyPage - 1) * pageSize;
+        const pageRows = rows.slice(start, start + pageSize);
+        const pageBtns = [];
+        for (let p = 1; p <= totalPages; p++) {
+          if (
+            totalPages <= 7 ||
+            p === 1 ||
+            p === totalPages ||
+            Math.abs(p - S.quyPage) <= 1
+          ) {
+            pageBtns.push(
+              `<button type="button" data-a="quyPage" data-v="${p}" class="${p === S.quyPage ? "on" : ""}" aria-current="${p === S.quyPage ? "page" : "false"}">${p}</button>`,
+            );
+          } else if (pageBtns[pageBtns.length - 1] !== "dots") {
+            pageBtns.push("dots");
+          }
+        }
+        const pager =
+          totalPages > 1
+            ? `<nav class="fund-pager" aria-label="Phân trang quỹ đoàn">
+                <button type="button" data-a="quyPage" data-v="${S.quyPage - 1}" ${S.quyPage <= 1 ? "disabled" : ""} aria-label="Trang trước">‹ Trước</button>
+                ${pageBtns.map((b) => (b === "dots" ? '<span class="fund-pager-dots">…</span>' : b)).join("")}
+                <button type="button" data-a="quyPage" data-v="${S.quyPage + 1}" ${S.quyPage >= totalPages ? "disabled" : ""} aria-label="Trang sau">Sau ›</button>
+              </nav>`
+            : "";
+        $("#fundBody").innerHTML = `
+          <div class="fund-count-bar">
+            <span class="fund-count-meta">Hiển thị <b>${start + 1}–${start + pageRows.length}</b> / <b>${rows.length}</b> dòng${totalPages > 1 ? ` · Trang <b>${S.quyPage}/${totalPages}</b>` : ""}</span>
+          </div>
+          <div class="fund-scroll">
+            <table class="fund-table">
+              <thead><tr>
+                <th scope="col">Ngày</th>
+                <th scope="col" class="fund-cell-num">Tổng số tiền</th>
+                <th scope="col">Phân loại</th>
+                <th scope="col">Cập nhật lần cuối</th>
+                <th scope="col">Hành động</th>
+              </tr></thead>
+              <tbody>${pageRows
+                .map((g, i) => {
+                  const isChi = g.loai === "CHI";
+                  const editAction = isChi ? "quyExpEditDay" : "quyEditDay";
+                  const delAction = isChi ? "quyExpDelDay" : "quyDelDay";
+                  const tags = isChi
+                    ? '<span class="fund-src-tag is-chi">Chi tiêu</span>'
+                    : (g.hasTV
+                        ? '<span class="fund-src-tag is-tv">Thành viên</span>'
+                        : "") +
+                      (g.hasExt
+                        ? '<span class="fund-src-tag is-ngoai">Bên ngoài</span>'
+                        : "");
+                  return `<tr class="fund-row-tap">
+                    <td class="fund-cell-date" data-a="${editAction}" data-v="${esc(g.date)}"><b>${fd(pd(g.date)) || "—"}</b></td>
+                    <td class="fund-cell-num fund-amount ${isChi ? "is-chi" : ""}" data-a="${editAction}" data-v="${esc(g.date)}">${isChi ? "-" : "+"}${fmtVnd(g.total)}</td>
+                    <td class="fund-cell-src" data-a="${editAction}" data-v="${esc(g.date)}"><span class="fund-src-list">${tags}</span></td>
+                    <td class="fund-cell-updated" data-a="${editAction}" data-v="${esc(g.date)}">${esc(fmtFundUpdated(g.updated))}</td>
+                    <td class="fund-cell-actions">
+                      <div class="study-actions">
+                        <button class="btn sm sec" data-a="${editAction}" data-v="${esc(g.date)}">Chỉnh sửa</button>
+                        <button class="btn sm red" popovertarget="delFundDay-${i}" aria-haspopup="dialog">Xóa</button>
+                      </div>
+                      <div class="study-delete-tip" popover id="delFundDay-${i}" role="dialog" aria-labelledby="delFundDayQ-${i}">
+                        <div id="delFundDayQ-${i}">Xóa toàn bộ khoản ${isChi ? "<b>chi tiêu</b>" : "đóng quỹ"} ngày <b>${fd(pd(g.date))}</b> (${isChi ? "-" : "+"}${fmtVnd(g.total)}) của đoàn <b>${esc(S.quyNg)}</b>?</div>
+                        <footer>
+                          <button class="btn sm ghost" popovertarget="delFundDay-${i}" popovertargetaction="hide" autofocus>Hủy</button>
+                          <button class="btn sm red" data-a="${delAction}" data-v="${esc(g.date)}">Xóa</button>
+                        </footer>
+                      </div>
+                    </td>
+                  </tr>`;
+                })
+                .join("")}</tbody>
+            </table>
+          </div>${pager}`;
+      }
+      function openFundInit() {
+        const ng = FUND_DOAN.includes(S.quyNg) ? S.quyNg : FUND_DOAN[0];
+        const init = S.adm?.fund?.inits?.[ng] || null;
+        modal(
+          `<header class="plan-modal-title"><h2>${init ? "Sửa quỹ ban đầu" : "Khởi tạo quỹ ban đầu"} · ${esc(ng)}</h2></header>
+          <input type="hidden" id="fundInitNganh" value="${esc(ng)}">
+          <label class="f" for="fundInitAmount">Số tiền ban đầu (₫)</label>
+          <input id="fundInitAmount" class="fund-money-input" type="text" inputmode="numeric" autocomplete="off" value="${fmtMoneyInput(init ? Number(init.SoTien) || 0 : 0)}" placeholder="VD: 1,500,000">
+          <div class="fund-preview" id="fundInitPreview">${fmtVnd(init ? init.SoTien : 0)}</div>
+          <label class="f" for="fundInitDate">Ngày khởi tạo / chốt số dư</label>
+          <input id="fundInitDate" type="date" value="${esc(init?.Ngay || iso(today()))}">
+          <label class="f" for="fundInitNote">Ghi chú</label>
+          <textarea id="fundInitNote" maxlength="500" placeholder="VD: Số dư đầu năm 2026…">${esc(init?.GhiChu || "")}</textarea>
+          <div class="acts plan-modal-actions">
+            <button type="button" class="btn sec" data-a="close">Hủy</button>
+            <button type="button" class="btn" id="bFundInit" data-a="quySaveInit">Lưu quỹ ban đầu</button>
+          </div>`,
+          "plan-compact",
+        );
+        $("#fundInitAmount").select();
+      }
+      async function saveFundInitForm() {
+        const A = S.adm;
+        const nganh = $("#fundInitNganh").value;
+        const amtRaw = $("#fundInitAmount").value.trim();
+        const amount = parseMoneyInput(amtRaw);
+        const date = $("#fundInitDate").value;
+        const notes = $("#fundInitNote").value.trim();
+        if (amtRaw === "" || !Number.isInteger(amount) || amount < 0)
+          return toast("Số tiền ban đầu phải là số nguyên không âm");
+        if (!date) return toast("Vui lòng chọn ngày khởi tạo");
+        const restore = setBtnBusy($("#bFundInit"), "Đang lưu…");
+        try {
+          const saved = await acall("saveFundInit", {
+            Nganh: nganh,
+            SoTien: amount,
+            Ngay: date,
+            GhiChu: notes,
+          });
+          if (S.adm !== A) return;
+          ((A.fund ||= { inits: {}, entries: [] }).inits ||= {})[nganh] = saved;
+          closeModal();
+          if (S.tab === "qld" && S.qldTab === "quy") vFund();
+          toast("Đã lưu quỹ ban đầu " + nganh);
+        } catch (e) {
+          toast(e.message);
+          restore();
+        }
+      }
+      function updateFundBatchTotal() {
+        const box = $("#fundBatchTotal");
+        if (!box) return;
+        let count = 0,
+          sum = 0;
+        document.querySelectorAll(".fund-batch-amt").forEach((inp) => {
+          const v = parseMoneyInput(inp.value);
+          const has = Number.isFinite(v) && v > 0;
+          inp.closest("tr")?.classList.toggle("has-amt", has);
+          if (has) {
+            count++;
+            sum += v;
+          }
+        });
+        box.innerHTML = `<span>Đã nhập: <b>${count}</b> người</span><span>Tổng: <b>${fmtVnd(sum)}</b></span>`;
+      }
+      function fundExtItemHtml(item = {}) {
+        return `<div class="fund-ext-item" data-id="${esc(item.ID || "")}">
+          <div class="fund-ext-head">
+            <div>
+              <label class="f" style="margin-top:0">Tên nguồn bên ngoài</label>
+              <input class="fund-ext-name" maxlength="150" value="${esc(item.TenNguon || "")}" placeholder="VD: Phụ huynh em An, cô chú hảo tâm…">
+            </div>
+            <button type="button" class="btn red sm" data-a="quyExtRm">Bỏ</button>
+          </div>
+          <label class="f">Số tiền (₫)</label>
+          <input class="fund-ext-amt fund-money-input" type="text" inputmode="numeric" autocomplete="off" value="${item.SoTien ? fmtMoneyInput(item.SoTien) : ""}" placeholder="VD: 50,000">
+          <div class="fund-ext-amt-preview">${item.SoTien ? fmtVnd(item.SoTien) : ""}</div>
+          <label class="f">Ghi chú (không bắt buộc)</label>
+          <textarea class="fund-ext-note" maxlength="500" placeholder="VD: Hỗ trợ sinh hoạt, trại…">${esc(item.GhiChu || "")}</textarea>
+        </div>`;
+      }
+      function openFundDay(targetDate, opts = {}) {
+        const A = S.adm;
+        const nganh = FUND_DOAN.includes(S.quyNg) ? S.quyNg : FUND_DOAN[0];
+        const { lockDate = false, src = "TV" } = opts;
+        const activeSrc = src === "NGOAI" ? "NGOAI" : "TV";
+        const date = targetDate || iso(lastSun());
+        const dayEntries = A.fund.entries.filter(
+          (r) => r.Loai !== "CHI" && r.Nganh === nganh && r.Ngay === date,
+        );
+        const isEdit = dayEntries.length > 0;
+        const tvAmountMap = new Map();
+        const tvOldNameMap = new Map();
+        const extEntries = [];
+        dayEntries.forEach((r) => {
+          if (r.NguonLoai === "NGOAI") extEntries.push(r);
+          else if (r.ThanhVienID) {
+            tvAmountMap.set(
+              r.ThanhVienID,
+              (tvAmountMap.get(r.ThanhVienID) || 0) + (Number(r.SoTien) || 0),
+            );
+            if (!tvOldNameMap.has(r.ThanhVienID))
+              tvOldNameMap.set(r.ThanhVienID, r.TenNguon || "");
+          }
+        });
+        const doanMembers = A.members
+          .filter(
+            (m) =>
+              memberDoan(m) === nganh &&
+              (m.TrangThai === ACT || tvAmountMap.has(m.ID)),
+          )
+          .sort(byName);
+        const maleHT = A.members
+          .filter(
+            (m) =>
+              m.Nganh === "Huynh Trưởng" &&
+              m.GioiTinh === "Nam" &&
+              (m.TrangThai === ACT || tvAmountMap.has(m.ID)),
+          )
+          .sort(byName);
+        const listedIds = new Set([...doanMembers, ...maleHT].map((m) => m.ID));
+        const formerList = [];
+        tvAmountMap.forEach((amt, mid) => {
+          if (!listedIds.has(mid)) {
+            formerList.push({
+              ID: mid,
+              HoTen: tvOldNameMap.get(mid) || mid,
+              PhapDanh: "Đã nghỉ / chuyển ngành",
+            });
+          }
+        });
+        const renderRow = (m, isHT) => {
+          const val = tvAmountMap.get(m.ID);
+          return `<tr class="${val > 0 ? "has-amt" : ""}">
+              <td>
+                <b>${esc(m.HoTen)}</b>${isHT ? '<span class="fund-batch-ht">HT</span>' : ""}
+                ${m.PhapDanh ? `<div class="fund-batch-sub">${esc(m.PhapDanh)}</div>` : ""}
+              </td>
+              <td><input class="fund-batch-amt fund-money-input" data-id="${esc(m.ID)}" type="text" inputmode="numeric" autocomplete="off" value="${val > 0 ? fmtMoneyInput(val) : ""}" placeholder="0" aria-label="Số tiền của ${esc(m.HoTen)}"></td>
+            </tr>`;
+        };
+        const batchRows =
+          (doanMembers.length
+            ? `<tr class="fund-batch-group"><td colspan="2">Đoàn sinh ${esc(nganh)} (${doanMembers.length})</td></tr>` +
+              doanMembers.map((m) => renderRow(m, false)).join("")
+            : "") +
+          (maleHT.length
+            ? `<tr class="fund-batch-group"><td colspan="2">Huynh trưởng nam (${maleHT.length})</td></tr>` +
+              maleHT.map((m) => renderRow(m, true)).join("")
+            : "") +
+          (formerList.length
+            ? `<tr class="fund-batch-group"><td colspan="2">Thành viên đã lưu (${formerList.length})</td></tr>` +
+              formerList.map((m) => renderRow(m, false)).join("")
+            : "");
+        const initialExtList = isEdit ? extEntries : [{}];
+        modal(
+          `<header class="plan-modal-title"><h2>${isEdit ? "Sửa đóng quỹ" : "Ghi đóng quỹ"} · ${esc(nganh)}</h2>${isEdit && !lockDate ? `<p class="mu" style="margin:6px 0 0;color:var(--p);font-weight:600">Ngày ${fd(pd(date))} đã có dữ liệu — đang mở chế độ chỉnh sửa.</p>` : ""}</header>
+          <input type="hidden" id="fundDayMode" value="${isEdit ? "edit" : "create"}">
+          <input type="hidden" id="fundEntryNganh" value="${esc(nganh)}">
+          <input type="hidden" id="fundEntrySrc" value="${activeSrc}">
+          <div class="f2" style="align-items:end;margin-bottom:8px">
+            <div>
+              <label class="f" style="margin-top:0">Nguồn đóng quỹ</label>
+              <div class="seg fund-src-seg" role="group" aria-label="Chọn nguồn đóng quỹ" style="margin-bottom:0">
+                <button type="button" data-a="quyEntrySrc" data-v="TV" class="${activeSrc === "TV" ? "on" : ""}" aria-pressed="${activeSrc === "TV"}">Đoàn &amp; HT</button>
+                <button type="button" data-a="quyEntrySrc" data-v="NGOAI" class="${activeSrc === "NGOAI" ? "on" : ""}" aria-pressed="${activeSrc === "NGOAI"}">Bên ngoài${isEdit && extEntries.length ? ` (${extEntries.length})` : ""}</button>
+              </div>
+            </div>
+            <div>
+              <label class="f" for="fundDate" style="margin-top:0">Ngày đóng</label>
+              <input id="fundDate" type="date" value="${esc(date)}" ${lockDate ? "disabled" : ""}>
+            </div>
+          </div>
+          <div id="fundMemberWrap" ${activeSrc === "TV" ? "" : "hidden"}>
+            <div class="fund-batch-wrap">
+              <table class="fund-batch-table">
+                <thead><tr><th scope="col">Thành viên</th><th scope="col">Số tiền (₫)</th></tr></thead>
+                <tbody>${batchRows || `<tr><td colspan="2" class="empty" style="text-align:center;padding:18px">Chưa có thành viên.</td></tr>`}</tbody>
+              </table>
+            </div>
+            <div class="fund-batch-total" id="fundBatchTotal"><span>Đã nhập: <b>0</b> người</span><span>Tổng: <b>0 ₫</b></span></div>
+          </div>
+          <div id="fundExtWrap" ${activeSrc === "NGOAI" ? "" : "hidden"}>
+            <div id="fundExtList">${initialExtList.map(fundExtItemHtml).join("")}</div>
+            <button type="button" class="btn sec sm" data-a="quyExtAdd">${I("plus", 16)} Thêm nguồn bên ngoài</button>
+          </div>
+          <div class="acts plan-modal-actions">
+            <button type="button" class="btn sec" data-a="close">Hủy</button>
+            <button type="button" class="btn" id="bFundSave" data-a="quySaveDay">${isEdit ? "Lưu thay đổi" : "Lưu đóng quỹ"}</button>
+          </div>`,
+          "plan-editor",
+        );
+        updateFundBatchTotal();
+      }
+      async function saveFundDayForm() {
+        const A = S.adm;
+        const isEdit = $("#fundDayMode").value === "edit";
+        const nganh = $("#fundEntryNganh").value;
+        const date = $("#fundDate").value;
+        if (!date) return toast("Vui lòng chọn ngày đóng");
+        const tvItems = [];
+        for (const inp of document.querySelectorAll(".fund-batch-amt")) {
+          const raw = inp.value.trim();
+          if (!raw) continue;
+          const amount = parseMoneyInput(raw);
+          if (!Number.isInteger(amount) || amount < 0)
+            return toast("Số tiền phải là số nguyên không âm");
+          if (amount > 0)
+            tvItems.push({ ThanhVienID: inp.dataset.id, SoTien: amount });
+        }
+        const extItems = [];
+        for (const box of document.querySelectorAll(".fund-ext-item")) {
+          const name = box.querySelector(".fund-ext-name").value.trim();
+          const raw = box.querySelector(".fund-ext-amt").value.trim();
+          const note = box.querySelector(".fund-ext-note").value.trim();
+          if (!name && !raw && !note) continue;
+          if (!name) return toast("Vui lòng nhập tên nguồn bên ngoài");
+          const amount = parseMoneyInput(raw);
+          if (!raw || !Number.isInteger(amount) || amount <= 0)
+            return toast("Số tiền nguồn bên ngoài phải là số nguyên lớn hơn 0");
+          extItems.push({
+            ID: box.dataset.id || "",
+            TenNguon: name,
+            SoTien: amount,
+            GhiChu: note,
+          });
+        }
+        if (!isEdit && !tvItems.length && !extItems.length)
+          return toast("Vui lòng nhập số tiền cho ít nhất 1 khoản đóng quỹ");
+        const restore = setBtnBusy($("#bFundSave"), "Đang lưu…");
+        try {
+          let savedList;
+          if (isEdit) {
+            savedList = await acall("saveFundDay", {
+              Nganh: nganh,
+              Ngay: date,
+              TVItems: tvItems,
+              ExtItems: extItems,
+            });
+            if (S.adm !== A) return;
+            const fund = (A.fund ||= { inits: {}, entries: [] });
+            fund.entries = [
+              ...savedList,
+              ...fund.entries.filter(
+                (r) =>
+                  !(r.Loai !== "CHI" && r.Nganh === nganh && r.Ngay === date),
+              ),
+            ];
+            closeModal();
+            if (S.tab === "qld" && S.qldTab === "quy") vFund();
+            toast(
+              savedList.length
+                ? "Đã cập nhật quỹ ngày " + fd(pd(date))
+                : "Đã xóa các khoản ngày " + fd(pd(date)),
+            );
+          } else {
+            // Tạo mới: nối thêm vào ngày đã chọn (không ghi đè khoản cũ cùng ngày)
+            savedList = [];
+            if (tvItems.length) {
+              const tvSaved = await acall("saveFundEntries", {
+                Nganh: nganh,
+                Ngay: date,
+                Items: tvItems,
+              });
+              savedList.push(...tvSaved);
+            }
+            for (const ext of extItems) {
+              const eSaved = await acall("saveFundEntry", {
+                ID: "",
+                Nganh: nganh,
+                Ngay: date,
+                NguonLoai: "NGOAI",
+                ThanhVienID: "",
+                TenNguon: ext.TenNguon,
+                SoTien: ext.SoTien,
+                GhiChu: ext.GhiChu,
+              });
+              savedList.push(eSaved);
+            }
+            if (S.adm !== A) return;
+            const fund = (A.fund ||= { inits: {}, entries: [] });
+            fund.entries.unshift(...savedList);
+            closeModal();
+            if (S.tab === "qld" && S.qldTab === "quy") vFund();
+            toast(`Đã ghi ${savedList.length} khoản đóng quỹ`);
+          }
+        } catch (e) {
+          toast(e.message);
+          restore();
+        }
+      }
+      async function removeFundDay(date, button) {
+        const A = S.adm;
+        const nganh = S.quyNg;
+        if (!date || button.disabled) return;
+        button.closest("[popover]")?.hidePopover();
+        button.disabled = true;
+        showProgress("Đang xóa…");
+        try {
+          await acall("deleteFundDay", nganh, date);
+          if (S.adm !== A) return;
+          if (A.fund)
+            A.fund.entries = A.fund.entries.filter(
+              (r) =>
+                !(r.Loai !== "CHI" && r.Nganh === nganh && r.Ngay === date),
+            );
+          if (S.tab === "qld" && S.qldTab === "quy") vFund();
+          toast("Đã xóa quỹ ngày " + fd(pd(date)));
+        } catch (e) {
+          if (S.adm === A) toast(e.message);
+        } finally {
+          button.disabled = false;
+          hideProgress();
+        }
+      }
+      function fundExpRowHtml(item = {}) {
+        return `<div class="fund-exp-row" data-id="${esc(item.ID || "")}">
+          <div class="fund-exp-col-name">
+            <label class="f">Khoản chi</label>
+            <input class="fund-exp-name" maxlength="150" value="${esc(item.TenNguon || "")}" placeholder="VD: Mua bánh kẹo, in tài liệu…">
+          </div>
+          <div class="fund-exp-col-amt">
+            <label class="f">Số tiền (₫)</label>
+            <input class="fund-exp-amt fund-money-input" type="text" inputmode="numeric" autocomplete="off" value="${item.SoTien ? fmtMoneyInput(item.SoTien) : ""}" placeholder="0">
+          </div>
+          <div class="fund-exp-col-note">
+            <label class="f">Ghi chú</label>
+            <input class="fund-exp-note" maxlength="500" value="${esc(item.GhiChu || "")}" placeholder="Không bắt buộc…">
+          </div>
+          <div class="fund-exp-col-act">
+            <button type="button" class="btn red sm" data-a="quyExpRm">Bỏ</button>
+          </div>
+        </div>`;
+      }
+      function updateFundExpTotal() {
+        const box = $("#fundExpTotal");
+        if (!box) return;
+        let count = 0,
+          sum = 0;
+        document.querySelectorAll(".fund-exp-row").forEach((row) => {
+          const v = parseMoneyInput(row.querySelector(".fund-exp-amt").value);
+          if (Number.isFinite(v) && v > 0) {
+            count++;
+            sum += v;
+          }
+        });
+        const avail = Number(box.dataset.avail) || 0;
+        const remain = avail - sum;
+        box.innerHTML = `<span>Đã nhập: <b>${count}</b> khoản</span><span>Tổng chi: <b class="is-chi">-${fmtVnd(sum)}</b></span><span>Còn dư dự kiến: <b class="${remain < 0 ? "is-chi" : ""}">${fmtVnd(remain)}</b></span>`;
+      }
+      function openFundExpenseDay(targetDate, opts = {}) {
+        const A = S.adm;
+        const nganh = FUND_DOAN.includes(S.quyNg) ? S.quyNg : FUND_DOAN[0];
+        const { lockDate = false } = opts;
+        const date = targetDate || iso(today());
+        const existing = A.fund.entries.filter(
+          (r) => r.Loai === "CHI" && r.Nganh === nganh && r.Ngay === date,
+        );
+        const isEdit = existing.length > 0;
+        const initAmt = Number(A.fund?.inits?.[nganh]?.SoTien) || 0;
+        const ngEntries = (A.fund?.entries || []).filter(
+          (r) => r.Nganh === nganh,
+        );
+        const totalIn = ngEntries
+          .filter((r) => r.Loai !== "CHI")
+          .reduce((s, r) => s + (Number(r.SoTien) || 0), 0);
+        const totalOut = ngEntries
+          .filter((r) => r.Loai === "CHI")
+          .reduce((s, r) => s + (Number(r.SoTien) || 0), 0);
+        const oldDayOut = existing.reduce(
+          (s, r) => s + (Number(r.SoTien) || 0),
+          0,
+        );
+        const available = initAmt + totalIn - totalOut + oldDayOut;
+        const initialRows = existing.length ? existing : [{}];
+        modal(
+          `<header class="plan-modal-title"><h2>${isEdit ? "Sửa chi tiền" : "Ghi chi tiền"} · ${esc(nganh)}</h2>${isEdit && !lockDate ? `<p class="mu" style="margin:6px 0 0;color:var(--p);font-weight:600">Ngày ${fd(pd(date))} đã có dữ liệu chi tiêu — đang mở chế độ chỉnh sửa.</p>` : ""}</header>
+          <input type="hidden" id="fundExpMode" value="${isEdit ? "edit" : "create"}">
+          <input type="hidden" id="fundExpNganh" value="${esc(nganh)}">
+          <label class="f" for="fundExpDate" style="margin-top:0">Ngày chi</label>
+          <input id="fundExpDate" type="date" value="${esc(date)}" ${lockDate ? "disabled" : ""}>
+          <div class="fund-batch-wrap" style="margin-top:12px">
+            <div id="fundExpList">${initialRows.map(fundExpRowHtml).join("")}</div>
+          </div>
+          <button type="button" class="btn sec sm" data-a="quyExpAdd" style="margin-top:10px">${I("plus", 16)} Thêm khoản chi</button>
+          <div class="fund-batch-total" id="fundExpTotal" data-avail="${available}"><span>Đã nhập: <b>0</b> khoản</span><span>Tổng chi: <b class="is-chi">-0 ₫</b></span><span>Còn dư dự kiến: <b>${fmtVnd(available)}</b></span></div>
+          <div class="acts plan-modal-actions">
+            <button type="button" class="btn sec" data-a="close">Hủy</button>
+            <button type="button" class="btn red" id="bFundExpSave" data-a="quyExpSave">${isEdit ? "Lưu thay đổi" : "Lưu chi tiền"}</button>
+          </div>`,
+          "plan-editor",
+        );
+        updateFundExpTotal();
+      }
+      async function saveFundExpenseForm() {
+        const A = S.adm;
+        const isEdit = $("#fundExpMode").value === "edit";
+        const nganh = $("#fundExpNganh").value;
+        const date = $("#fundExpDate").value;
+        if (!date) return toast("Vui lòng chọn ngày chi");
+        const items = [];
+        for (const row of document.querySelectorAll(".fund-exp-row")) {
+          const name = row.querySelector(".fund-exp-name").value.trim();
+          const raw = row.querySelector(".fund-exp-amt").value.trim();
+          const note = row.querySelector(".fund-exp-note").value.trim();
+          if (!name && !raw && !note) continue;
+          if (!name) return toast("Vui lòng nhập nội dung khoản chi");
+          const amount = parseMoneyInput(raw);
+          if (!raw || !Number.isInteger(amount) || amount <= 0)
+            return toast("Số tiền chi phải là số nguyên lớn hơn 0");
+          items.push({
+            ID: row.dataset.id || "",
+            TenNguon: name,
+            SoTien: amount,
+            GhiChu: note,
+          });
+        }
+        if (!isEdit && !items.length)
+          return toast("Vui lòng nhập ít nhất 1 khoản chi");
+        const restore = setBtnBusy($("#bFundExpSave"), "Đang lưu…");
+        try {
+          const savedList = await acall("saveFundExpenses", {
+            Mode: isEdit ? "edit" : "create",
+            Nganh: nganh,
+            Ngay: date,
+            Items: items,
+          });
+          if (S.adm !== A) return;
+          const fund = (A.fund ||= { inits: {}, entries: [] });
+          if (isEdit) {
+            fund.entries = [
+              ...savedList,
+              ...fund.entries.filter(
+                (r) =>
+                  !(r.Loai === "CHI" && r.Nganh === nganh && r.Ngay === date),
+              ),
+            ];
+          } else {
+            fund.entries.unshift(...savedList);
+          }
+          closeModal();
+          if (S.tab === "qld" && S.qldTab === "quy") vFund();
+          toast(
+            isEdit
+              ? savedList.length
+                ? "Đã cập nhật chi tiêu ngày " + fd(pd(date))
+                : "Đã xóa chi tiêu ngày " + fd(pd(date))
+              : `Đã ghi ${savedList.length} khoản chi`,
+          );
+        } catch (e) {
+          toast(e.message);
+          restore();
+        }
+      }
+      async function removeFundExpenseDay(date, button) {
+        const A = S.adm;
+        const nganh = S.quyNg;
+        if (!date || button.disabled) return;
+        button.closest("[popover]")?.hidePopover();
+        button.disabled = true;
+        showProgress("Đang xóa…");
+        try {
+          await acall("deleteFundExpenseDay", nganh, date);
+          if (S.adm !== A) return;
+          if (A.fund)
+            A.fund.entries = A.fund.entries.filter(
+              (r) =>
+                !(r.Loai === "CHI" && r.Nganh === nganh && r.Ngay === date),
+            );
+          if (S.tab === "qld" && S.qldTab === "quy") vFund();
+          toast("Đã xóa chi tiêu ngày " + fd(pd(date)));
+        } catch (e) {
+          if (S.adm === A) toast(e.message);
+        } finally {
+          button.disabled = false;
+          hideProgress();
+        }
+      }
+      async function removeFundEntry(id, button) {
+        const A = S.adm;
+        if (!id || button.disabled) return;
+        button.closest("[popover]")?.hidePopover();
+        button.disabled = true;
+        showProgress("Đang xóa…");
+        try {
+          await acall("deleteFundEntry", id);
+          if (S.adm !== A) return;
+          if (A.fund)
+            A.fund.entries = A.fund.entries.filter((r) => r.ID !== id);
+          if (S.tab === "qld" && S.qldTab === "quy") vFund();
+          toast("Đã xóa khoản đóng quỹ");
+        } catch (e) {
+          if (S.adm === A) toast(e.message);
+        } finally {
+          button.disabled = false;
+          hideProgress();
         }
       }
 
@@ -5759,7 +7038,7 @@
         if (tb) {
           closeModal();
           const target = tb.dataset.tab;
-          if (target === "dd" || target === "tv") {
+          if (target === "dd" || target === "tv" || target === "quy") {
             S.tab = "qld";
             S.qldTab = target;
           } else {
@@ -5806,8 +7085,62 @@
             },
             ddSave,
             qldTab: () => {
-              S.qldTab = v === "dd" ? "dd" : "tv";
+              S.qldTab = v === "dd" || v === "quy" ? v : "tv";
               vQLD();
+            },
+            quyRetry: vFund,
+            quyNg: () => {
+              S.quyNg = v;
+              S.quyPage = 1;
+              vFund();
+            },
+            quyPage: () => {
+              const next = +v;
+              if (!next || next === S.quyPage) return;
+              S.quyPage = next;
+              fundList();
+              $("#fundBody")?.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+              });
+            },
+            quyInit: openFundInit,
+            quySaveInit: saveFundInitForm,
+            quyNew: () => openFundDay(null, { lockDate: false }),
+            quyEditDay: () => openFundDay(v, { lockDate: true }),
+            quySaveDay: saveFundDayForm,
+            quyDelDay: () => removeFundDay(v, el),
+            quyExtAdd: () =>
+              $("#fundExtList")?.insertAdjacentHTML(
+                "beforeend",
+                fundExtItemHtml({}),
+              ),
+            quyExtRm: () => el.closest(".fund-ext-item")?.remove(),
+            quyExpNew: () => openFundExpenseDay(null, { lockDate: false }),
+            quyExpEditDay: () => openFundExpenseDay(v, { lockDate: true }),
+            quyExpAdd: () =>
+              $("#fundExpList")?.insertAdjacentHTML(
+                "beforeend",
+                fundExpRowHtml({}),
+              ),
+            quyExpRm: () => {
+              el.closest(".fund-exp-row")?.remove();
+              updateFundExpTotal();
+            },
+            quyExpSave: saveFundExpenseForm,
+            quyExpDelDay: () => removeFundExpenseDay(v, el),
+            quyEntrySrc: () => {
+              const src = v === "NGOAI" ? "NGOAI" : "TV";
+              $("#fundEntrySrc").value = src;
+              $("#fundMemberWrap").hidden = src !== "TV";
+              $("#fundExtWrap").hidden = src !== "NGOAI";
+              document
+                .querySelectorAll('[data-a="quyEntrySrc"]')
+                .forEach((b) => {
+                  const on = b.dataset.v === src;
+                  b.classList.toggle("on", on);
+                  b.setAttribute("aria-pressed", on);
+                });
             },
             tvNg: () => {
               S.tvNg = v;
@@ -5912,6 +7245,36 @@
           S.tvQ = t.value;
           tvList();
         }
+        if (t.id === "fundInitAmount") {
+          t.value = fmtMoneyInput(t.value);
+          if ($("#fundInitPreview")) {
+            const n = parseMoneyInput(t.value);
+            $("#fundInitPreview").textContent = Number.isFinite(n)
+              ? fmtVnd(n)
+              : "";
+          }
+        }
+        if (t.id === "fundAmount" && $("#fundAmtPreview")) {
+          $("#fundAmtPreview").textContent = t.value.trim()
+            ? fmtVnd(t.value)
+            : "";
+        }
+        if (t.classList.contains("fund-batch-amt")) {
+          t.value = fmtMoneyInput(t.value);
+          updateFundBatchTotal();
+        }
+        if (t.classList.contains("fund-ext-amt")) {
+          t.value = fmtMoneyInput(t.value);
+          const pv = t
+            .closest(".fund-ext-item")
+            ?.querySelector(".fund-ext-amt-preview");
+          const n = parseMoneyInput(t.value);
+          if (pv) pv.textContent = Number.isFinite(n) ? fmtVnd(n) : "";
+        }
+        if (t.classList.contains("fund-exp-amt")) {
+          t.value = fmtMoneyInput(t.value);
+          updateFundExpTotal();
+        }
         if (t.id === "dQ") {
           S.doanQ = t.value;
           dList();
@@ -5973,6 +7336,15 @@
         if (t.id === "ddDate" && t.value && S.ddSaving !== S.adm) {
           S.ddDate = t.value;
           vDD();
+        }
+        if (t.id === "fundDate" && t.value) {
+          openFundDay(t.value, {
+            lockDate: false,
+            src: $("#fundEntrySrc")?.value || "TV",
+          });
+        }
+        if (t.id === "fundExpDate" && t.value) {
+          openFundExpenseDay(t.value, { lockDate: false });
         }
         if (t.id === "kyV" && t.value) {
           S.pv = t.value;
@@ -6511,6 +7883,149 @@
               savePlanCell(_, year, key, value) {
                 plans[year][key] = value;
                 return { year, key, value };
+              },
+              getFundData() {
+                return { inits: {}, entries: [] };
+              },
+              saveFundInit(_, payload) {
+                return {
+                  ID: "INIT|" + payload.Nganh,
+                  Loai: "INIT",
+                  Nganh: payload.Nganh,
+                  Ngay: payload.Ngay,
+                  NguonLoai: "",
+                  ThanhVienID: "",
+                  TenNguon: "Quỹ ban đầu · " + payload.Nganh,
+                  SoTien: Number(payload.SoTien) || 0,
+                  GhiChu: payload.GhiChu || "",
+                  NguoiGhi: "Demo",
+                  CapNhat: iso(today()),
+                };
+              },
+              saveFundEntry(_, payload) {
+                const m =
+                  payload.NguonLoai === "TV"
+                    ? db.members.find(
+                        (x) =>
+                          x.ID === payload.ThanhVienID &&
+                          isFundMemberAllowed(x, payload.Nganh),
+                      )
+                    : null;
+                return {
+                  ID: payload.ID || crypto.randomUUID(),
+                  Loai: "THU",
+                  Nganh: payload.Nganh,
+                  Ngay: payload.Ngay,
+                  NguonLoai: payload.NguonLoai,
+                  ThanhVienID:
+                    payload.NguonLoai === "TV" ? payload.ThanhVienID : "",
+                  TenNguon:
+                    payload.NguonLoai === "TV"
+                      ? m
+                        ? m.HoTen + (m.PhapDanh ? " (" + m.PhapDanh + ")" : "")
+                        : payload.TenNguon
+                      : payload.TenNguon,
+                  SoTien: Number(payload.SoTien) || 0,
+                  GhiChu: payload.GhiChu || "",
+                  NguoiGhi: "Demo",
+                  CapNhat: iso(today()),
+                };
+              },
+              saveFundEntries(_, payload) {
+                return payload.Items.map(({ ThanhVienID, SoTien }) => {
+                  const m = db.members.find(
+                    (x) =>
+                      x.ID === ThanhVienID &&
+                      isFundMemberAllowed(x, payload.Nganh),
+                  );
+                  return {
+                    ID: crypto.randomUUID(),
+                    Loai: "THU",
+                    Nganh: payload.Nganh,
+                    Ngay: payload.Ngay,
+                    NguonLoai: "TV",
+                    ThanhVienID,
+                    TenNguon: m
+                      ? m.HoTen + (m.PhapDanh ? " (" + m.PhapDanh + ")" : "")
+                      : ThanhVienID,
+                    SoTien: Number(SoTien) || 0,
+                    GhiChu: "",
+                    NguoiGhi: "Demo",
+                    CapNhat: iso(today()),
+                  };
+                });
+              },
+              saveFundDay(_, payload) {
+                const now =
+                  iso(today()) +
+                  " " +
+                  p2(new Date().getHours()) +
+                  ":" +
+                  p2(new Date().getMinutes());
+                const tv = (payload.TVItems || []).map(
+                  ({ ThanhVienID, SoTien }) => {
+                    const m = db.members.find((x) => x.ID === ThanhVienID);
+                    return {
+                      ID: crypto.randomUUID(),
+                      Loai: "THU",
+                      Nganh: payload.Nganh,
+                      Ngay: payload.Ngay,
+                      NguonLoai: "TV",
+                      ThanhVienID,
+                      TenNguon: m
+                        ? m.HoTen + (m.PhapDanh ? " (" + m.PhapDanh + ")" : "")
+                        : ThanhVienID,
+                      SoTien: Number(SoTien) || 0,
+                      GhiChu: "",
+                      NguoiGhi: "Demo",
+                      CapNhat: now,
+                    };
+                  },
+                );
+                const ext = (payload.ExtItems || []).map((it) => ({
+                  ID: it.ID || crypto.randomUUID(),
+                  Loai: "THU",
+                  Nganh: payload.Nganh,
+                  Ngay: payload.Ngay,
+                  NguonLoai: "NGOAI",
+                  ThanhVienID: "",
+                  TenNguon: it.TenNguon,
+                  SoTien: Number(it.SoTien) || 0,
+                  GhiChu: it.GhiChu || "",
+                  NguoiGhi: "Demo",
+                  CapNhat: now,
+                }));
+                return [...tv, ...ext];
+              },
+              deleteFundDay() {
+                return true;
+              },
+              saveFundExpenses(_, payload) {
+                const now =
+                  iso(today()) +
+                  " " +
+                  p2(new Date().getHours()) +
+                  ":" +
+                  p2(new Date().getMinutes());
+                return (payload.Items || []).map((it) => ({
+                  ID: it.ID || crypto.randomUUID(),
+                  Loai: "CHI",
+                  Nganh: payload.Nganh,
+                  Ngay: payload.Ngay,
+                  NguonLoai: "CHI",
+                  ThanhVienID: "",
+                  TenNguon: it.TenNguon,
+                  SoTien: Number(it.SoTien) || 0,
+                  GhiChu: it.GhiChu || "",
+                  NguoiGhi: "Demo",
+                  CapNhat: now,
+                }));
+              },
+              deleteFundExpenseDay() {
+                return true;
+              },
+              deleteFundEntry() {
+                return true;
               },
               getStudyPlans() {
                 return studyPlans;

@@ -11,7 +11,7 @@
  *   6) PIN mặc định 1234 – đổi ngay trong tab Admin của Sheet
  *****************************************************************/
 
-const SH = { CAIDAT:'CaiDat', ADMIN:'Admin', TV:'ThanhVien', DD:'DiemDanh', LE:'LichLe', TB:'ThongBao', LS:'LichSu', DA:'DeAn' };
+const SH = { CAIDAT:'CaiDat', ADMIN:'Admin', TV:'ThanhVien', DD:'DiemDanh', LE:'LichLe', TB:'ThongBao', LS:'LichSu', DA:'DeAn', QUY:'QuyDoan' };
 
 const HEAD = {
   CaiDat:   ['Khoa','GiaTri','GhiChu'],
@@ -22,7 +22,8 @@ const HEAD = {
   ThongBao: ['ID','Ngay','NoiDung','HienThi','NguoiDang'],
   LichSu:   ['ThoiGian','ID','HoTen','Loai','ChiTiet','NguoiSua'],
   DeAn:     ['Nam','Muc','NoiDung'],
-  TuHoc:    ['Nam','ID','DeAn','NoiDung']
+  TuHoc:    ['Nam','ID','DeAn','NoiDung'],
+  QuyDoan:  ['ID','Loai','Nganh','Ngay','NguonLoai','ThanhVienID','TenNguon','SoTien','GhiChu','NguoiGhi','CapNhat','isDeleted']
 };
 
 const DS_NGANH = ['Oanh Vũ','Thiếu','Thanh'];
@@ -172,7 +173,9 @@ function logout(token){
 /* ------------------------- API ------------------------- */
 const API = { getPublicData, getMemberHistory, login, logout, getAdminData, saveMember, saveAttendance, saveFilteredAttendance,
               saveNotice, deleteNotice, saveEvent, deleteEvent, saveSettings, uploadPhoto, removePhoto,
-              getPlans, createPlan, savePlanCell, getStudyPlans, createStudyPlan, saveStudyLesson, deleteStudyLesson };
+              getPlans, createPlan, savePlanCell, getStudyPlans, createStudyPlan, saveStudyLesson, deleteStudyLesson,
+              getFundData, saveFundInit, saveFundEntry, saveFundEntries, deleteFundEntry, saveFundDay, deleteFundDay,
+              saveFundExpenses, deleteFundExpenseDay };
 
 function doPost(e){
   let out;
@@ -500,6 +503,411 @@ function deleteStudyLesson(token, planId, id, revision){
     if (JSON.parse(row.NoiDung).revision !== revision) throw new Error('Bài học đã thay đổi. Vui lòng tải lại trang.');
     sh_('TuHoc').deleteRow(row._row);
     SpreadsheetApp.flush();
+    return true;
+  });
+}
+
+/* ------------------------- QUỸ ĐOÀN ------------------------- */
+function ensureSheet_(name){
+  let s = sh_(name);
+  if (!s){
+    s = SpreadsheetApp.getActive().insertSheet(name);
+    s.getRange(1, 1, s.getMaxRows(), HEAD[name].length).setNumberFormat('@');
+    s.getRange(1, 1, 1, HEAD[name].length).setValues([HEAD[name]]).setFontWeight('bold').setBackground('#e7f1ec');
+    s.setFrozenRows(1);
+  } else {
+    // Tự động bổ sung cột mới ở cuối HEAD nếu Sheet cũ chưa có (tránh lệch dữ liệu)
+    const headers = HEAD[name];
+    const current = s.getRange(1, 1, 1, headers.length).getValues()[0].map(v => String(v || '').trim());
+    headers.forEach((h, i) => {
+      if (!current[i]){
+        s.getRange(1, i + 1).setValue(h).setFontWeight('bold').setBackground('#e7f1ec');
+      }
+    });
+  }
+  return s;
+}
+function isDeleted_(v){
+  const s = String(v == null ? '' : v).trim().toLowerCase();
+  return v === true || s === 'true' || s === '1';
+}
+function softDeleteRow_(name, rowObj, who){
+  const updated = Object.assign({}, rowObj, {
+    isDeleted: 'TRUE',
+    NguoiGhi: who || rowObj.NguoiGhi || '',
+    CapNhat: now_()
+  });
+  update_(name, rowObj._row, toRow_(name, updated));
+}
+function fundRows_(includeDeleted){
+  if (!sh_(SH.QUY)) return [];
+  const all = rows_(SH.QUY).filter(r => r.ID);
+  return includeDeleted ? all : all.filter(r => !isDeleted_(r.isDeleted));
+}
+function validIsoDate_(date){
+  return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date;
+}
+function toFundObj_(r){
+  return {
+    ID: r.ID,
+    Loai: r.Loai,
+    Nganh: r.Nganh || '',
+    Ngay: r.Ngay,
+    NguonLoai: r.NguonLoai,
+    ThanhVienID: r.ThanhVienID,
+    TenNguon: r.TenNguon,
+    SoTien: Number(r.SoTien) || 0,
+    GhiChu: r.GhiChu || '',
+    NguoiGhi: r.NguoiGhi || '',
+    CapNhat: r.CapNhat || '',
+    isDeleted: isDeleted_(r.isDeleted)
+  };
+}
+const FUND_DOAN = ['Oanh Vũ Nam','Oanh Vũ Nữ','Thiếu Nam','Thiếu Nữ','Thanh Nam','Thanh Nữ'];
+function validFundNganh_(nganh){
+  const v = String(nganh || '').trim();
+  if (!FUND_DOAN.includes(v)) throw new Error('Quỹ đoàn chỉ áp dụng cho Oanh Vũ Nam/Nữ, Thiếu Nam/Nữ hoặc Thanh Nam/Nữ.');
+  return v;
+}
+function getFundData(token){
+  auth_(token);
+  const rows = fundRows_();
+  const inits = {};
+  FUND_DOAN.forEach(n => { inits[n] = null; });
+  rows.filter(r => r.Loai === 'INIT').forEach(r => {
+    if (FUND_DOAN.includes(r.Nganh)) inits[r.Nganh] = toFundObj_(r);
+  });
+  const entries = rows
+    .filter(r => (r.Loai === 'THU' || r.Loai === 'CHI') && FUND_DOAN.includes(r.Nganh))
+    .map(toFundObj_)
+    .sort((a, b) => String(b.Ngay).localeCompare(String(a.Ngay)) || String(b.CapNhat).localeCompare(String(a.CapNhat)));
+  return { inits, entries };
+}
+function saveFundInit(token, payload){
+  const who = auth_(token);
+  if (!payload || typeof payload !== 'object') throw new Error('Dữ liệu quỹ ban đầu không hợp lệ.');
+  const nganh = validFundNganh_(payload.Nganh);
+  const amount = Number(payload.SoTien);
+  if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount < 0){
+    throw new Error('Số tiền quỹ ban đầu phải là số nguyên không âm.');
+  }
+  const date = payload.Ngay ? String(payload.Ngay).trim() : today_();
+  if (!validIsoDate_(date)) throw new Error('Ngày khởi tạo quỹ không hợp lệ.');
+  const notes = String(payload.GhiChu == null ? '' : payload.GhiChu).trim();
+  if (notes.length > 500) throw new Error('Ghi chú tối đa 500 ký tự.');
+  return withLock_(() => {
+    ensureSheet_(SH.QUY);
+    const initId = 'INIT|' + nganh;
+    const ex = fundRows_().find(r => r.ID === initId || (r.Loai === 'INIT' && r.Nganh === nganh));
+    const obj = {
+      ID: initId,
+      Loai: 'INIT',
+      Nganh: nganh,
+      Ngay: date,
+      NguonLoai: '',
+      ThanhVienID: '',
+      TenNguon: 'Quỹ ban đầu · ' + nganh,
+      SoTien: String(amount),
+      GhiChu: notes,
+      NguoiGhi: who,
+      CapNhat: now_()
+    };
+    if (ex) update_(SH.QUY, ex._row, toRow_(SH.QUY, obj));
+    else append_(SH.QUY, toRow_(SH.QUY, obj));
+    SpreadsheetApp.flush();
+    return toFundObj_(obj);
+  });
+}
+function isFundMemberAllowed_(m, nganh){
+  if (!m) return false;
+  return (m.Nganh + ' ' + m.GioiTinh) === nganh || (m.Nganh === 'Huynh Trưởng' && m.GioiTinh === 'Nam');
+}
+function saveFundEntry(token, payload){
+  const who = auth_(token);
+  if (!payload || typeof payload !== 'object') throw new Error('Dữ liệu đóng quỹ không hợp lệ.');
+  const nganh = validFundNganh_(payload.Nganh);
+  const date = String(payload.Ngay || '').trim();
+  if (!validIsoDate_(date)) throw new Error('Ngày đóng quỹ không hợp lệ.');
+  const sourceType = payload.NguonLoai === 'NGOAI' ? 'NGOAI' : (payload.NguonLoai === 'TV' ? 'TV' : '');
+  if (!sourceType) throw new Error('Chọn nguồn đóng quỹ hợp lệ.');
+  const amount = Number(payload.SoTien);
+  if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0){
+    throw new Error('Số tiền đóng quỹ phải là số nguyên lớn hơn 0.');
+  }
+  const notes = String(payload.GhiChu == null ? '' : payload.GhiChu).trim();
+  if (notes.length > 500) throw new Error('Ghi chú tối đa 500 ký tự.');
+  const id = payload.ID ? String(payload.ID).trim() : '';
+  return withLock_(() => {
+    ensureSheet_(SH.QUY);
+    const rows = fundRows_();
+    const ex = id ? rows.find(r => r.ID === id && r.Loai === 'THU') : null;
+    if (id && !ex) throw new Error('Không tìm thấy khoản đóng quỹ cần sửa.');
+    let memberId = '';
+    let sourceName = '';
+    if (sourceType === 'TV'){
+      memberId = String(payload.ThanhVienID || '').trim();
+      if (!memberId) throw new Error('Vui lòng chọn đoàn sinh đóng quỹ.');
+      const m = rows_(SH.TV).find(r => r.ID === memberId);
+      if (m){
+        if (!isFundMemberAllowed_(m, nganh)) throw new Error('Thành viên đã chọn không thuộc đoàn ' + nganh + ' hoặc Huynh trưởng nam.');
+        sourceName = m.HoTen + (m.PhapDanh ? ' (' + m.PhapDanh + ')' : '');
+      }
+      else if (ex && ex.ThanhVienID === memberId && ex.Nganh === nganh && ex.TenNguon) sourceName = ex.TenNguon;
+      else throw new Error('Không tìm thấy đoàn sinh đã chọn.');
+    } else {
+      sourceName = String(payload.TenNguon || '').trim();
+      if (!sourceName || sourceName.length > 150) throw new Error('Nhập tên nguồn đóng quỹ (1–150 ký tự).');
+    }
+    const obj = {
+      ID: ex ? ex.ID : Utilities.getUuid(),
+      Loai: 'THU',
+      Nganh: nganh,
+      Ngay: date,
+      NguonLoai: sourceType,
+      ThanhVienID: memberId,
+      TenNguon: sourceName,
+      SoTien: String(amount),
+      GhiChu: notes,
+      NguoiGhi: who,
+      CapNhat: now_()
+    };
+    if (ex) update_(SH.QUY, ex._row, toRow_(SH.QUY, obj));
+    else append_(SH.QUY, toRow_(SH.QUY, obj));
+    SpreadsheetApp.flush();
+    return toFundObj_(obj);
+  });
+}
+function saveFundEntries(token, payload){
+  const who = auth_(token);
+  if (!payload || typeof payload !== 'object') throw new Error('Dữ liệu đóng quỹ không hợp lệ.');
+  const nganh = validFundNganh_(payload.Nganh);
+  const date = String(payload.Ngay || '').trim();
+  if (!validIsoDate_(date)) throw new Error('Ngày đóng quỹ không hợp lệ.');
+  if (!Array.isArray(payload.Items) || !payload.Items.length) throw new Error('Vui lòng nhập số tiền cho ít nhất 1 người.');
+  const cleaned = [];
+  for (const it of payload.Items){
+    const memberId = String(it?.ThanhVienID || '').trim();
+    const amount = Number(it?.SoTien);
+    if (!memberId) throw new Error('Thiếu mã thành viên.');
+    if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0){
+      throw new Error('Số tiền đóng quỹ phải là số nguyên lớn hơn 0.');
+    }
+    cleaned.push({ memberId, amount });
+  }
+  return withLock_(() => {
+    ensureSheet_(SH.QUY);
+    const byId = new Map(rows_(SH.TV).map(m => [m.ID, m]));
+    const now = now_();
+    const saved = [];
+    for (const { memberId, amount } of cleaned){
+      const m = byId.get(memberId);
+      if (!isFundMemberAllowed_(m, nganh)){
+        throw new Error('Có thành viên không hợp lệ hoặc không thuộc đoàn ' + nganh + ' / Huynh trưởng nam.');
+      }
+      const obj = {
+        ID: Utilities.getUuid(),
+        Loai: 'THU',
+        Nganh: nganh,
+        Ngay: date,
+        NguonLoai: 'TV',
+        ThanhVienID: memberId,
+        TenNguon: m.HoTen + (m.PhapDanh ? ' (' + m.PhapDanh + ')' : ''),
+        SoTien: String(amount),
+        GhiChu: '',
+        NguoiGhi: who,
+        CapNhat: now
+      };
+      append_(SH.QUY, toRow_(SH.QUY, obj));
+      saved.push(toFundObj_(obj));
+    }
+    SpreadsheetApp.flush();
+    return saved;
+  });
+}
+function saveFundDay(token, payload){
+  const who = auth_(token);
+  if (!payload || typeof payload !== 'object') throw new Error('Dữ liệu đóng quỹ không hợp lệ.');
+  const nganh = validFundNganh_(payload.Nganh);
+  const date = String(payload.Ngay || '').trim();
+  if (!validIsoDate_(date)) throw new Error('Ngày đóng quỹ không hợp lệ.');
+  const tvItems = Array.isArray(payload.TVItems) ? payload.TVItems : [];
+  const extItems = Array.isArray(payload.ExtItems) ? payload.ExtItems : [];
+  const cleanedTV = [];
+  for (const it of tvItems){
+    const memberId = String(it?.ThanhVienID || '').trim();
+    const amount = Number(it?.SoTien);
+    if (!memberId) throw new Error('Thiếu mã thành viên.');
+    if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0){
+      throw new Error('Số tiền đóng quỹ phải là số nguyên lớn hơn 0.');
+    }
+    cleanedTV.push({ memberId, amount });
+  }
+  const cleanedExt = [];
+  for (const it of extItems){
+    const sourceName = String(it?.TenNguon || '').trim();
+    const amount = Number(it?.SoTien);
+    const notes = String(it?.GhiChu == null ? '' : it.GhiChu).trim();
+    if (!sourceName || sourceName.length > 150) throw new Error('Nhập tên nguồn bên ngoài (1–150 ký tự).');
+    if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0){
+      throw new Error('Số tiền nguồn bên ngoài phải là số nguyên lớn hơn 0.');
+    }
+    if (notes.length > 500) throw new Error('Ghi chú tối đa 500 ký tự.');
+    cleanedExt.push({ id: String(it?.ID || '').trim(), sourceName, amount, notes });
+  }
+  return withLock_(() => {
+    ensureSheet_(SH.QUY);
+    const byId = new Map(rows_(SH.TV).map(m => [m.ID, m]));
+    const existing = fundRows_().filter(r => r.Loai === 'THU' && r.Nganh === nganh && r.Ngay === date);
+    const oldNameByMember = new Map(
+      existing.filter(r => r.NguonLoai === 'TV' && r.ThanhVienID).map(r => [r.ThanhVienID, r.TenNguon])
+    );
+    const now = now_();
+    // Kiểm tra hợp lệ toàn bộ trước khi xóa/ghi
+    const nextRows = [];
+    for (const { memberId, amount } of cleanedTV){
+      const m = byId.get(memberId);
+      let sourceName = '';
+      if (m){
+        if (!isFundMemberAllowed_(m, nganh) && !oldNameByMember.has(memberId)){
+          throw new Error('Có thành viên không hợp lệ hoặc không thuộc đoàn ' + nganh + ' / Huynh trưởng nam.');
+        }
+        sourceName = m.HoTen + (m.PhapDanh ? ' (' + m.PhapDanh + ')' : '');
+      } else if (oldNameByMember.has(memberId)){
+        sourceName = oldNameByMember.get(memberId);
+      } else {
+        throw new Error('Không tìm thấy thành viên đã chọn.');
+      }
+      nextRows.push({
+        ID: Utilities.getUuid(),
+        Loai: 'THU',
+        Nganh: nganh,
+        Ngay: date,
+        NguonLoai: 'TV',
+        ThanhVienID: memberId,
+        TenNguon: sourceName,
+        SoTien: String(amount),
+        GhiChu: '',
+        NguoiGhi: who,
+        CapNhat: now
+      });
+    }
+    for (const { id, sourceName, amount, notes } of cleanedExt){
+      nextRows.push({
+        ID: id || Utilities.getUuid(),
+        Loai: 'THU',
+        Nganh: nganh,
+        Ngay: date,
+        NguonLoai: 'NGOAI',
+        ThanhVienID: '',
+        TenNguon: sourceName,
+        SoTien: String(amount),
+        GhiChu: notes,
+        NguoiGhi: who,
+        CapNhat: now
+      });
+    }
+    // Xóa mềm các dòng cũ của ngày này (đánh dấu isDeleted thay vì xóa cứng)
+    existing.forEach(r => softDeleteRow_(SH.QUY, r, who));
+    if (nextRows.length){
+      const values = nextRows.map(obj => toRow_(SH.QUY, Object.assign({}, obj, { isDeleted: '' })));
+      const s = sh_(SH.QUY);
+      s.getRange(s.getLastRow() + 1, 1, values.length, HEAD[SH.QUY].length).setValues(values);
+    }
+    SpreadsheetApp.flush();
+    return nextRows.map(toFundObj_);
+  });
+}
+function deleteFundDay(token, nganh, date){
+  const who = auth_(token);
+  const ng = validFundNganh_(nganh);
+  if (!validIsoDate_(date)) throw new Error('Ngày đóng quỹ không hợp lệ.');
+  return withLock_(() => {
+    if (!sh_(SH.QUY)) return true;
+    ensureSheet_(SH.QUY);
+    const targets = fundRows_()
+      .filter(r => r.Loai === 'THU' && r.Nganh === ng && r.Ngay === date);
+    targets.forEach(r => softDeleteRow_(SH.QUY, r, who));
+    if (targets.length) SpreadsheetApp.flush();
+    return true;
+  });
+}
+function saveFundExpenses(token, payload){
+  const who = auth_(token);
+  if (!payload || typeof payload !== 'object') throw new Error('Dữ liệu chi tiêu không hợp lệ.');
+  const nganh = validFundNganh_(payload.Nganh);
+  const date = String(payload.Ngay || '').trim();
+  if (!validIsoDate_(date)) throw new Error('Ngày chi không hợp lệ.');
+  const mode = payload.Mode === 'edit' ? 'edit' : 'create';
+  const rawItems = Array.isArray(payload.Items) ? payload.Items : [];
+  if (mode === 'create' && !rawItems.length) throw new Error('Vui lòng nhập ít nhất 1 khoản chi.');
+  const cleaned = [];
+  for (const it of rawItems){
+    const name = String(it?.TenNguon || '').trim();
+    const amount = Number(it?.SoTien);
+    const notes = String(it?.GhiChu == null ? '' : it.GhiChu).trim();
+    if (!name || name.length > 150) throw new Error('Nhập nội dung khoản chi (1–150 ký tự).');
+    if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0){
+      throw new Error('Số tiền chi phải là số nguyên lớn hơn 0.');
+    }
+    if (notes.length > 500) throw new Error('Ghi chú tối đa 500 ký tự.');
+    cleaned.push({ id: String(it?.ID || '').trim(), name, amount, notes });
+  }
+  return withLock_(() => {
+    ensureSheet_(SH.QUY);
+    const s = sh_(SH.QUY);
+    const now = now_();
+    const nextRows = cleaned.map(({ id, name, amount, notes }) => ({
+      ID: id || Utilities.getUuid(),
+      Loai: 'CHI',
+      Nganh: nganh,
+      Ngay: date,
+      NguonLoai: 'CHI',
+      ThanhVienID: '',
+      TenNguon: name,
+      SoTien: String(amount),
+      GhiChu: notes,
+      NguoiGhi: who,
+      CapNhat: now
+    }));
+    if (mode === 'edit'){
+      const old = fundRows_()
+        .filter(r => r.Loai === 'CHI' && r.Nganh === nganh && r.Ngay === date);
+      old.forEach(r => softDeleteRow_(SH.QUY, r, who));
+    }
+    if (nextRows.length){
+      const values = nextRows.map(obj => toRow_(SH.QUY, Object.assign({}, obj, { isDeleted: '' })));
+      s.getRange(s.getLastRow() + 1, 1, values.length, HEAD[SH.QUY].length).setValues(values);
+    }
+    SpreadsheetApp.flush();
+    return nextRows.map(toFundObj_);
+  });
+}
+function deleteFundExpenseDay(token, nganh, date){
+  const who = auth_(token);
+  const ng = validFundNganh_(nganh);
+  if (!validIsoDate_(date)) throw new Error('Ngày chi không hợp lệ.');
+  return withLock_(() => {
+    if (!sh_(SH.QUY)) return true;
+    ensureSheet_(SH.QUY);
+    const targets = fundRows_()
+      .filter(r => r.Loai === 'CHI' && r.Nganh === ng && r.Ngay === date);
+    targets.forEach(r => softDeleteRow_(SH.QUY, r, who));
+    if (targets.length) SpreadsheetApp.flush();
+    return true;
+  });
+}
+function deleteFundEntry(token, id){
+  const who = auth_(token);
+  if (!id) throw new Error('Thiếu mã khoản đóng quỹ.');
+  return withLock_(() => {
+    if (!sh_(SH.QUY)) return true;
+    ensureSheet_(SH.QUY);
+    const r = fundRows_().find(x => x.ID === id && (x.Loai === 'THU' || x.Loai === 'CHI'));
+    if (r) {
+      softDeleteRow_(SH.QUY, r, who);
+      SpreadsheetApp.flush();
+    }
     return true;
   });
 }
