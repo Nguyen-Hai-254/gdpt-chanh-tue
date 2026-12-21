@@ -619,9 +619,12 @@ function saveFundInit(token, payload){
     return toFundObj_(obj);
   });
 }
+function fundGender_(nganh){
+  return String(nganh || '').endsWith(' Nữ') ? 'Nữ' : 'Nam';
+}
 function isFundMemberAllowed_(m, nganh){
   if (!m) return false;
-  return (m.Nganh + ' ' + m.GioiTinh) === nganh || (m.Nganh === 'Huynh Trưởng' && m.GioiTinh === 'Nam');
+  return (m.Nganh + ' ' + m.GioiTinh) === nganh || (m.Nganh === 'Huynh Trưởng' && m.GioiTinh === fundGender_(nganh));
 }
 function saveFundEntry(token, payload){
   const who = auth_(token);
@@ -650,7 +653,7 @@ function saveFundEntry(token, payload){
       if (!memberId) throw new Error('Vui lòng chọn đoàn sinh đóng quỹ.');
       const m = rows_(SH.TV).find(r => r.ID === memberId);
       if (m){
-        if (!isFundMemberAllowed_(m, nganh)) throw new Error('Thành viên đã chọn không thuộc đoàn ' + nganh + ' hoặc Huynh trưởng nam.');
+        if (!isFundMemberAllowed_(m, nganh)) throw new Error('Thành viên đã chọn không thuộc đoàn ' + nganh + ' hoặc Huynh trưởng ' + fundGender_(nganh).toLowerCase() + '.');
         sourceName = m.HoTen + (m.PhapDanh ? ' (' + m.PhapDanh + ')' : '');
       }
       else if (ex && ex.ThanhVienID === memberId && ex.Nganh === nganh && ex.TenNguon) sourceName = ex.TenNguon;
@@ -703,7 +706,7 @@ function saveFundEntries(token, payload){
     for (const { memberId, amount } of cleaned){
       const m = byId.get(memberId);
       if (!isFundMemberAllowed_(m, nganh)){
-        throw new Error('Có thành viên không hợp lệ hoặc không thuộc đoàn ' + nganh + ' / Huynh trưởng nam.');
+        throw new Error('Có thành viên không hợp lệ hoặc không thuộc đoàn ' + nganh + ' / Huynh trưởng ' + fundGender_(nganh).toLowerCase() + '.');
       }
       const obj = {
         ID: Utilities.getUuid(),
@@ -770,7 +773,7 @@ function saveFundDay(token, payload){
       let sourceName = '';
       if (m){
         if (!isFundMemberAllowed_(m, nganh) && !oldNameByMember.has(memberId)){
-          throw new Error('Có thành viên không hợp lệ hoặc không thuộc đoàn ' + nganh + ' / Huynh trưởng nam.');
+          throw new Error('Có thành viên không hợp lệ hoặc không thuộc đoàn ' + nganh + ' / Huynh trưởng ' + fundGender_(nganh).toLowerCase() + '.');
         }
         sourceName = m.HoTen + (m.PhapDanh ? ' (' + m.PhapDanh + ')' : '');
       } else if (oldNameByMember.has(memberId)){

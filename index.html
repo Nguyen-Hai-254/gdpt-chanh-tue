@@ -4416,9 +4416,11 @@
         "Thanh Nữ",
       ];
       const memberDoan = (m) => `${m.Nganh} ${m.GioiTinh}`;
+      const fundGender = (nganh) =>
+        String(nganh || "").endsWith(" Nữ") ? "Nữ" : "Nam";
       const isFundMemberAllowed = (m, nganh) =>
         memberDoan(m) === nganh ||
-        (m.Nganh === "Huynh Trưởng" && m.GioiTinh === "Nam");
+        (m.Nganh === "Huynh Trưởng" && m.GioiTinh === fundGender(nganh));
       const fmtVnd = (n) => (Number(n) || 0).toLocaleString("vi-VN") + " ₫";
       const fmtMoneyInput = (v) => {
         const digits = String(v == null ? "" : v).replace(/\D/g, "");
@@ -4766,15 +4768,16 @@
               (m.TrangThai === ACT || tvAmountMap.has(m.ID)),
           )
           .sort(byName);
-        const maleHT = A.members
+        const htGender = fundGender(nganh);
+        const doanHT = A.members
           .filter(
             (m) =>
               m.Nganh === "Huynh Trưởng" &&
-              m.GioiTinh === "Nam" &&
+              m.GioiTinh === htGender &&
               (m.TrangThai === ACT || tvAmountMap.has(m.ID)),
           )
           .sort(byName);
-        const listedIds = new Set([...doanMembers, ...maleHT].map((m) => m.ID));
+        const listedIds = new Set([...doanMembers, ...doanHT].map((m) => m.ID));
         const formerList = [];
         tvAmountMap.forEach((amt, mid) => {
           if (!listedIds.has(mid)) {
@@ -4800,9 +4803,9 @@
             ? `<tr class="fund-batch-group"><td colspan="2">Đoàn sinh ${esc(nganh)} (${doanMembers.length})</td></tr>` +
               doanMembers.map((m) => renderRow(m, false)).join("")
             : "") +
-          (maleHT.length
-            ? `<tr class="fund-batch-group"><td colspan="2">Huynh trưởng nam (${maleHT.length})</td></tr>` +
-              maleHT.map((m) => renderRow(m, true)).join("")
+          (doanHT.length
+            ? `<tr class="fund-batch-group"><td colspan="2">Huynh trưởng ${htGender.toLowerCase()} (${doanHT.length})</td></tr>` +
+              doanHT.map((m) => renderRow(m, true)).join("")
             : "") +
           (formerList.length
             ? `<tr class="fund-batch-group"><td colspan="2">Thành viên đã lưu (${formerList.length})</td></tr>` +
